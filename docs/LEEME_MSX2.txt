@@ -1,0 +1,229 @@
+Humphrey girado 90 grados en SCREEN 5 - VERSION DEFINITIVA (30-11-2026)
+Humphrey (Zigurat Software / Made in Spain, 1988). Programa y graficos: J. Granados.
+Dibujo girado, pantallas y codigo nuevo: araubi con Claude (codigo propio).
+
+Humphrey Enhanced MSX2 Girado (2026)(araubi)(ES).rom: 512 KB, mapper ASCII16 (openMSX la reconoce sola). Necesita MSX2.
+Probada en openMSX con Sony HB-F900 (60 Hz), Philips NMS 8250 (50 Hz), Panasonic FS-A1 (64 KB),
+FS-A1F y FS-A1WSX.
+
+Pantalla de carga (5 s o una tecla), creditos (una tecla) y el menu del juego: T teclado (cursores y barra),
+J joystick, D dificultad (NORMAL / TEN PIEDAD), E empezar.
+Durante la musica de cada fase, pulsa una tecla para jugar.
+Teclas: cursores segun se ve la pantalla (arriba es arriba) y barra (salto). ESC pausa; ESC + SHIFT abandona.
+
+Como funciona: la ROM copia a la RAM el juego original entero (el del desensamblado) y es el quien mueve a
+Humphrey y a los enemigos, pinta las baldosas, cuenta puntos y cambia de fase: las reglas son las suyas.
+Lo nuevo es solo el dibujo: el tablero sale del mapa del juego (7 filas x 64 columnas) girado en sentido
+horario, casilla a casilla con las baldosas rehechas para MSX2 (ver prototipo 28); scroll
+vertical por hardware que sigue a Humphrey, enemigos pintados con el VDP en dos paginas alternas, Humphrey
+en sprites y marcador fijo abajo. El juego va a 10 vueltas por segundo (como el turbo).
+
+Version definitiva (Ruben, 30-11-2026): es el prototipo 58 sin el truco de la tecla 0 (pasar de fase).
+Lo que sigue es la historia de los prototipos.
+
+Novedades del prototipo 58 (Ruben): la pantalla empieza a bajar antes. La zona quieta de la camara pasa de las
+lineas 60-114 a las 60-90 de la ventana (por debajo de Humphrey se ven unas 3 casillas mas antes de moverse), y al
+empezar cada vida Humphrey sale en la linea 75.
+
+Novedades del prototipo 57 (Ruben: "se ha colgado al intentar iniciar el nivel 2"):
+- El cuelgue venia de la rutina de interrupcion de la BIOS: tras nuestros ganchos leia el teclado y, con algunas
+  teclas, saltaba a otros ganchos y cambiaba de slot. Ahora el juego usa interrupciones propias (modo 2): solo hace lo
+  suyo (marcador, scroll, musica) y no pasa por esa rutina. El teclado se sigue leyendo igual (SNSMAT).
+- Las casillas que se copian de la ROM se mandan fila a fila con la ROM puesta solo durante cada fila; las
+  interrupciones ya no llegan nunca con la ROM en lugar de la RAM.
+
+Novedades del prototipo 56 (Ruben, grabacion con el 55):
+- BOM ya no frena al pisarla: la baldosa cambia de color en cada vuelta y cada color ocupaba un sitio nuevo en la
+  cache de casillas; al llenarse se vaciaba entera y se redibujaba toda la pantalla. Ahora se libera solo un sitio que
+  no se ve. (Queda la pausa corta del propio sonido del original.)
+- Fuera la "basurilla" de la primera linea: la pantalla podia adelantarse a la fila que aun no estaba dibujada.
+
+Novedades del prototipo 55 (Ruben):
+- Con BOM ya no se ralentiza: en el 54, cada vez que cambiaban muchas casillas se copiaba la pagina entera. Ahora hay
+  sitio para apuntar todas las casillas de la ventana (70 por pagina) y se copian una a una.
+- El marcador ya no queda medio tapado en la loseta movil: las casillas a medio camino se dibujan con el dibujo viejo,
+  que tenia las interrupciones cortadas mientras calculaba cada fila y el cambio al marcador llegaba hasta 10 lineas
+  tarde. Ahora calcula la fila antes y la manda de golpe.
+- En FASE TERMINADA la musica ya no se queda pitando: el canal A conservaba su volumen al pararla.
+
+Novedades del prototipo 54 (Ruben, grabacion de la baldosa BOM):
+- Al pisar BOM (o cuando cambian muchas casillas a la vez) Humphrey ya no desaparece un momento: si la lista de
+  casillas por repintar de una pagina se llena, esa pagina se copia entera del tablero limpio justo antes de pintar
+  sus figuras, en lugar de pintar las casillas encima de Humphrey en la pagina que se ve.
+
+Novedades del prototipo 53 (Ruben: "se ha roto completamente, ni aparece Humphrey"):
+- En TEN PIEDAD, al quitar el segundo enemigo de las fases 1-10 se copiaba la tabla a una direccion equivocada (faltaba
+  poner a 0 un registro). Antes caia en una zona sin uso y no se notaba, salvo que ese enemigo no se quitaba; en el 52
+  caia encima del codigo nuevo y no se pintaba ninguna figura. Ahora se quitan los dos, como en la MSX1 v1.22.
+
+Novedades del prototipo 52 (Ruben):
+- Humphrey ya no queda un momento por debajo de la baldosa que acaba de pintar: la casilla nueva se copiaba en la
+  pagina que se ve, encima de las figuras; ahora entra en cada pagina antes de pintar alli las figuras.
+- Al pararse, Humphrey mantiene la postura: si iba a la derecha o a la izquierda, se queda mirando hacia ese lado
+  (antes se ponia de frente o de espaldas).
+
+Novedades del prototipo 51 (Ruben):
+- Las baldosas que se mueven solas (las de la fase 1, abajo) vuelven a tener su animacion. El juego las anima
+  cambiando el orden de sus caracteres y el dibujo no lo notaba (solo miraba la suma); ahora tiene en cuenta el orden.
+- Capas: las moscas van encima de todo, despues Humphrey y debajo lo demas (las baldosas BOM y las electrificadas,
+  que el juego pinta como figuras despues de Humphrey, ya no le quedan encima).
+
+Novedades del prototipo 50 (Ruben):
+- Vuelve a oirse el sonido cuando un enemigo te toca: la musica pisaba la envolvente del canal de efectos.
+- El salto ya no lleva a Humphrey hacia la derecha: el dibujo sube y vuelve a su casilla y la sombra se queda
+  donde esta.
+- Con el truco 0 sale el rotulo FASE TERMINADA antes de pasar de fase.
+- Al empezar la partida ya no se tine la pantalla de naranja: el color 1 se pone a negro antes de pintar.
+
+Novedades del prototipo 49 (arreglos del 48, con la grabacion de Ruben):
+- Fuera la hoja de figuras a pantalla completa: un aviso de linea sobrante caia justo al empezar el retrazado y la
+  BIOS perdia ese cuadro. Ahora, tras pasar al marcador, el aviso no puede volver a saltar en ese cuadro.
+- Al volver con la pantalla hacia arriba salian casillas de otro sitio: las filas del anillo de 256 lineas se
+  pisan a medias (cada fila tiene 24) y el juego las daba por pintadas. Ahora se vuelven a pintar.
+- La franja negra de encima del marcador ya no parpadea: 6 sprites negros tapan las ultimas lineas del tablero y el
+  cambio al marcador cae siempre dentro.
+- La ardilla mueve mas la cola y las patas.
+
+Novedades del prototipo 48: scroll vertical por hardware como el de la version MSX2+. La interrupcion mueve la
+pantalla linea a linea en cada cuadro (R#23), a la velocidad a la que avanza la camara; la camara sigue a Humphrey
+con una zona central quieta y se para en los extremos del mapa con casillas enteras. El scroll del original (pasos
+de 96 px) ya no se usa.
+
+Novedades del prototipo 47 (como la MSX2+ p24): la camara sigue a Humphrey con una zona central quieta. Mientras
+Humphrey esta entre las lineas 60 y 114 de la ventana la pantalla no se mueve; si sale, va con el, al mismo paso que
+su dibujo. Al empezar y en cada vida nueva, Humphrey sale centrado. Los topes son casillas enteras: arriba la
+casilla 1 y abajo la 61 (lo que enseÃÂ±a el original).
+
+Novedades del prototipo 46: fuera la opcion R (redefinir teclas) del menu (Ruben). Ademas, en el rotulo FASE nn
+de la primera partida el marcador ya no enseÃÂÃÂ±a las cifras de muestra de su dibujo (00025, 093) sino 00000 y 000.
+
+Novedades del prototipo 45: Humphrey y los enemigos se pintan exactamente sobre su casilla. Las coordenadas del
+juego van en casillas de 32 con 24 pixeles dentro, y el girado las pasaba a lineas con una regla aproximada (x3/4):
+dentro de la casilla las figuras salian corridas hasta 6 pixeles (Humphrey parecia meterse en un bloque o colgar en
+el borde de un hueco). Ahora la conversion es exacta, como en la MSX2+.
+
+Novedades del prototipo 44: animaciones. Humphrey anda de lado con los tres pasos de la hoja y, de frente y de
+espaldas, alterna dos cuadros al avanzar (quieto no se mueve). La ardilla tiene un segundo cuadro de verdad (sube la
+cola y mueve las patas) en lugar del bote.
+
+Novedades del prototipo 43: la dificultad TEN PIEDAD queda como en la version MSX1 v1.22: 8 vidas, sin moscas
+hasta la fase 25, dos enemigos menos en las fases 1-10 y uno menos en las 11-30 (los de la zona mas concurrida).
+
+Novedades del prototipo 42 (como la MSX2+ p39): la ayuda de las esquinas en el salto podia dejar a Humphrey en una
+posicion imposible y, al moverse, saltaba varias casillas (se "teletransportaba"). Ahora el ajuste se hace en
+pixeles y nunca cae en ese hueco.
+
+Novedades del prototipo 41 (como la MSX2+ p38): en el rotulo FASE nn el marcador ya enseÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ±a los puntos y las vidas
+de ahora (tras un GAME OVER salian los de la partida anterior hasta empezar a jugar).
+
+Novedades del prototipo 40 (como la MSX2+ p37): al empezar una vida nueva la pantalla salta directamente al
+principio del nivel, en vez de deslizarse desde donde murio Humphrey (que se veia "volando").
+
+Novedades del prototipo 39 (como la MSX2+ p36): otro fallo del original con la loseta movil. La casilla de
+estrellas donde empieza quedaba con otras estrellas cuando la loseta se iba; ahora vuelve la que habia.
+
+Novedades del prototipo 38 (como la MSX2+ p35): saltar en el sitio ya no mueve la pantalla (en el aire el juego
+corre la posicion de Humphrey hacia atras; la camara sigue ahora a su sombra).
+
+Novedades del prototipo 37 (como la MSX2+ p33): arreglado un fallo del original. Cuando la loseta movil daba la
+vuelta, la casilla de estrellas donde giraba se reponia con otro tipo de casilla.
+
+Novedades del prototipo 36 (como la MSX2+ p32): el giro suavizado de las esquinas tambien funciona saltando
+(en el aire el juego mira las casillas desde la sombra de Humphrey y la ayuda miraba a Humphrey).
+
+Novedades del prototipo 35 (como la MSX2+ p29): los rags en su version para el juego. El tenor de los relevos
+pasa del canal C al A donde no suena la melodia, asi que los efectos (que usan el canal C) ya no lo cortan; sin
+efectos suenan igual.
+
+Novedades del prototipo 34 (como la MSX2+ p27): los efectos 3-6 del juego acababan llamando a GICINI de la
+BIOS, que callaba los tres canales y cortaba la musica un cuadro; ahora solo callan el canal C, el suyo.
+
+Novedades del prototipo 33 (como la MSX2+ p22):
+- Fin de fase: el tablero se borra con el scroll aun puesto (antes se veia unos cuadros el decorado corrido) y
+  la placa del marcador sale bien durante el rotulo FASE.
+- Musica: los rags suenan 2 pasos mas fuertes (tope 15, sin tocar la envolvente).
+
+Novedades del prototipo 32: Humphrey ya no da botes al andar. Su posicion en el mapa del original va a saltos
+(12 de golpe al cambiar de casilla y luego de 4 en 4); ahora se pinta donde el original lo dibujaba, que avanza
+de 4 en 4 sin saltos, en los dos ejes y con la pantalla desplazada.
+
+Novedades del prototipo 31: la busqueda de las baldosas rehechas comprueba 24 bits del dibujo (antes 16).
+Asi una casilla nueva que no esta en la ROM (la loseta movil a medio camino, que mezcla columnas o filas de la
+loseta y de su vecina) nunca se confunde con otra: se dibuja con sus colores del MSX1, con la forma correcta.
+
+Novedades del prototipo 30: truco para probar, como en la version MSX2+: durante la partida, la tecla 0
+da la fase por terminada (despues de la 40 sale el final).
+
+Prototipo 29:
+- El scroll se para en los limites del nivel, como el original en horizontal (su DESPLAZAMIENTO va de 0 a C8h):
+  arriba empieza en la primera fila de verdad y abajo no pasa del final.
+- Humphrey mira hacia donde va en la pantalla: de lado a izquierda y derecha, de frente al bajar y de espaldas
+  al subir (antes salian cambiados).
+
+Prototipo 28: las baldosas de MSX2. Cada casilla del juego (657 combinaciones de dibujo y
+color en las 40 fases, con sus animaciones y las pintadas) esta rehecha como en los prototipos y en la version
+MSX2+: tramas como tonos lisos, relieve y sombras en un tono mas oscuro, giradas salvo los letreros y simbolos
+(NO PISAR, STOP, TELE TRANS, EXTRA LIFE, BOOM, OFF, $, rayos, flechas, bomba, botella, cruz...), que se leen
+derechos. Van en la ROM (bancos 20-31) y el juego las copia a su cache; si alguna no estuviera, se dibuja como
+antes. (Con el cartucho en un slot expandido tambien se dibujan como antes.)
+
+Prototipo 27 (arreglos de lo que fallaba en el 26):
+- Controles girados: los cursores (y el joystick) mueven a Humphrey en la direccion que se ve en pantalla.
+- Fuera los graficos sueltos que salian al andar (la hoja de enemigos a pantalla completa): era un aviso de
+  linea que llegaba tarde y dejaba visible la pagina de las figuras un cuadro entero.
+- Marcador sin tembleque: el cambio al marcador se hace 3 lineas antes, sobre una franja negra.
+- Sin la pantalla azul tras los creditos: el menu se dibuja con la pantalla apagada.
+- En los MSX2 de 64 KB sin mapper (FS-A1) el juego se colgaba al empezar: la busqueda de RAM para la musica
+  se equivocaba. Ahora juegan sin rags, como deben.
+- Durante el rotulo FASE el marcador ya no se descoloca.
+
+Novedades del prototipo 17:
+- Humphrey con la chaqueta amarilla y todas sus figuras: de lado (se da la vuelta), de frente, saltando,
+  encogiendose y la explosion al morir; tambien su sombra al saltar, la de las moscas y las explosiones de los
+  enemigos. Todo se pinta con el VDP (ya no en sprites), girado y con la hoja de colores.
+- Mejoras de la version MSX1: giro suavizado en las esquinas (no hace falta ir al pixel exacto) y dificultad
+  en el menu: D cambia entre NORMAL y TEN PIEDAD (regla de la v1.13; desde el prototipo 43, la de la v1.22). E o la barra empiezan. Las moscas vuelven a su sitio al empezar partida (fallo del original).
+- Marcador vivo: puntos, baldosas que faltan y vidas.
+
+Novedades del prototipo 26 (como la MSX2+ p8): los enemigos que el original pintaba sin animar (por ejemplo,
+la ardilla) alternan ahora sus dos cuadros (o el bote) en los dos sentidos, y las moscas pasan por delante de
+Humphrey. (El marcador ya solo repintaba las cifras que cambian.)
+
+Prototipo 25: Humphrey (y su sombra, sus explosiones y las sombras de las moscas) tambien sin
+girar, como en el tablero original.
+
+Prototipo 24: los personajes vuelven a la orientacion del mapa horizontal (como antes del
+prototipo 23; los 4 girados a mano siguen girados) y, al volverse, se voltean de izquierda a derecha como en el
+original. Se queda el bote de animacion en los que casi no se movian (8, 21, 15, 28, 5, 6 y la ardilla 27) y el
+arreglo del cuadro que a veces salia con la pagina de las figuras.
+
+Prototipo 22: musica. Los 10 rags de Humphrey (PSG, compuestos con ChipForge de VC-Anvil, uso
+autorizado por su autor) suenan durante el juego: el rag N en las fases N, N+10, N+20 y N+30. Al empezar cada fase
+sigue sonando antes la musica corta del original. Los efectos de sonido del juego usan el canal C y el ruido: la
+melodia y el bajo no se cortan. A 50 Hz el reproductor compensa la velocidad. El reproductor y los rags van en
+la RAM sobrante (hacen falta 128 KB o mas, lo normal en un MSX2); con 64 KB el juego va igual, sin los rags.
+Probada en openMSX: Sony HB-F900 (60 Hz), Philips NMS 8250 (50 Hz) y Panasonic FS-A1 (64 KB, sin rags).
+
+Prototipo 21: la pantalla final es la de Humphrey en la cama (la misma que la MSX2+ p6).
+
+Prototipo 20: pantalla final de celebracion al acabar la fase 40 (la misma que la version MSX2+),
+con las dos melodias del titulo; despues, GAME OVER y records como el original. La ROM pasa a 512 KB.
+
+Novedades del prototipo 19 (como el prototipo 4 de la version MSX2+):
+- El menu es el del juego original, con todas sus opciones (teclado, joystick, redefinir teclas, dificultad,
+  empezar), dibujado con la pantalla de GfxForge: la opcion elegida sale en azul.
+- GAME OVER, tabla de records y nombre del record con la letra del juego en los colores del menu y las cifras
+  con el degradado del marcador; al acabar se vuelve al menu.
+- Arreglos de jugabilidad de la version MSX1 v1.17: baldosa movil (no te deja atras) y teletransporte
+  instantaneo.
+
+Novedades del prototipo 18:
+- Movimiento mas suave: entre dos vueltas del juego, Humphrey y los enemigos se pintan en posiciones
+  intermedias (unas 30 veces por segundo) en lugar de saltar de golpe.
+- Rotulo FASE nn mientras suena la musica de cada fase.
+- El tablero se repasa mucho mas deprisa: cada variante de color de una baldosa animada se dibuja una vez y
+  despues solo se copia.
+
+Falta: colores del tablero de las fases 2-40 sin repasar (se ven bien, con colores aproximados); los letreros
+de las baldosas (NO PISAR, STOP...) salen tumbados; la placa del marcador no cambia de color con Humphrey
+invulnerable.

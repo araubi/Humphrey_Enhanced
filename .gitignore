@@ -1,0 +1,9 @@
+# Del original no se publica nada compilado
+*.bin
+!msx2/fuentes/musica/rags.bin
+!msx2plus/fuentes/musica/rags.bin
+*.rom
+*.cas
+*.ram
+*.sym
+__pycache__/

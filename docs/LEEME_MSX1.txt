@@ -1,0 +1,345 @@
+Humphrey con sprites (PRUEBA) - Zigurat / Made in Spain 1988, J. Granados. Parches propios, 5-11-2026.
+
+Humphrey_sprites.rom: ASCII16 64 KB (openMSX la reconoce sola). Es la version turbo (giros faciles,
+cursores, a toda velocidad, sin pregunta de color) con las figuras asi:
+- En el decorado queda solo la silueta negra (la mascara). Las sombras (tramas) se dibujan como en
+  el original, en el decorado.
+- El blanco va en sprites de 16x16, todos blancos. 4 sprites por figura (32x32). Cada sprite usa el
+  mismo cuadro que la silueta, asi que tiene la animacion al andar de lado (el juego la saca de la X).
+- Humphrey usa siempre los planos 0-3: no parpadea nunca. Las demas figuras se reparten los otros
+  28 planos y cada vuelta empieza por una distinta, asi el parpadeo se reparte.
+- Tabla de sprites como en Freddy Hardest: primero se vuelca el decorado entero; despues se tira el
+  aviso de cuadro viejo, se espera al siguiente y se escriben los 32 planos de golpe (entre 81 y
+  3.020 ciclos despues del comienzo del cuadro). Patrones con doble bufer.
+- ~114 ms por vuelta en el VG-8020 (original 179).
+- Scroll por la tabla de nombres (8-11-2026), como en la turbo: cada paso de scroll ~171 ms (antes
+  259-279); la tabla de nombres se escribe en el mismo retrazado que los sprites.
+Limitaciones de la prueba: las dos figuras de 40x40 se cortan a 32x32; el efecto de destello
+(figuras con la mascara y el dibujo cruzados) sale como la figura normal; en MSX1 caben 4 sprites
+por linea, o sea 2 figuras: Humphrey + 1 enemigo en la misma fila sin parpadeo.
+Probada en openMSX con Philips VG-8020 y Sony HB-F900 (2,5 minutos de partida al azar, sin cuelgues).
+Fuentes: fuentes/sprites.asm (python build.py <cinta FERPECT> rehace las dos ROM).
+
+v1.1 (8-11-2026) - ROM para cualquier mapper (leccion del OCM, LECCIONES_OCM.md):
+- Al arrancar averigua el mapper con el que la han puesto (ASCII16, ASCII8, Konami SCC o Konami)
+  y cambia de banco con sus registros (LD (HL),n, solo direcciones estandar; nada de 77FFh).
+- La imagen del juego va comprimida en un formato sin ningun byte 32h, asi los cargadores del OCM
+  (SofaROM) no confunden las LD (nn),A del juego con cambios de banco ni las parchean.
+- openMSX la sigue reconociendo sola como ASCII16 (y BlueMSX tambien). Probada en openMSX con los
+  cuatro mappers forzados en Philips VG-8020, Sony HB-F900 y Panasonic FS-A1WSX (MSX2+).
+- En un OCM: si el cargador automatico falla, mglocm /f fuerza ASCII16.
+
+v1.2 (11-11-2026) - mas rapida, misma imagen (medido con una partida repetible en openMSX, VG-8020):
+- El marcador solo se repinta en las cifras que cambian (antes 9 cifras por vuelta con la BIOS: 10 ms).
+- El volcado recorre en cada fila solo el rango de columnas que cambia (antes recorria 517 casillas
+  por vuelta para mandar 86).
+- Para hacer sitio, la tabla de espejo de 256 bytes pasa a ser de 16.
+- Resultado: ~98 ms por vuelta. Probada con los cuatro mappers y la cinta turbo.
+
+v1.3 (11-11-2026): los giros faciles (Humphrey se recoloca solo hasta 16 px para girar) funcionan
+tambien en el aire, durante el salto.
+
+v1.4 (12-11-2026) - paso de scroll afinado (medido por partes en openMSX, VG-8020):
+- La columna que entra se manda aparte (21 casillas) y el bloque del borde ya no alarga el recorrido
+  del volcado en todas las filas.
+- La tabla de nombres se escribe a 29 T por byte (antes 44).
+- Arreglo: si el juego cuadraba el desplazamiento a media vuelta, un trozo de una figura podia
+  quedarse un cuadro sin pintar (fallo de la v1.2 y la v1.3).
+- Parte del codigo va ahora en F87Fh (RAM de las teclas de funcion del BASIC); lo copia el arranque.
+
+v1.5 (12-11-2026): al perder una vida el juego volcaba la pantalla por otro camino, sin sprites, y al
+empezar la vida siguiente salian un cuadro los sprites de los enemigos donde estaban antes (sin
+silueta). Arreglado. Lo encontro herramientas/comprueba_sprites.py, que comprueba en volcados que
+cada pixel de sprite cae dentro de su silueta: 0 fallos en partidas al azar, muertes y scroll.
+
+v1.6 (12-11-2026): silueta y sprite se mueven en el mismo cuadro. El volcado va en dos fases: primero
+se apuntan en una cola las casillas que cambian y, al empezar el cuadro, se mandan seguidas la tabla de
+sprites, la tabla de nombres (si hay scroll) y la cola. Medido cuadro a cuadro en openMSX: antes el
+17,7 % de los cuadros tenia algun sprite fuera de su silueta; ahora, ninguno (50 y 60 Hz).
+~104 ms por vuelta (antes ~98). Codigo y cola en RAM del sistema que solo usa el BASIC.
+
+v1.7 (12-11-2026) - mas rapida, sobre todo con scroll (medido por partes en openMSX, VG-8020):
+- Los patrones de sprite de cada figura van siempre en el mismo sitio (antes giraban con el plano y
+  se recargaban en cada vuelta) y la carga es mas rapida: de 17 a 4 ms por vuelta.
+- Paso de scroll: la lista de casillas se gira con LDI desenrollados y del bloque del borde solo se
+  rehace la columna que entra: el decorado de un paso baja de 57 a 48 ms.
+- En la prueba de scroll: vuelta normal 132 -> 107 ms, paso de scroll 180 -> 146 ms. En partida al
+  azar, 104 -> 101 ms por vuelta.
+
+v1.8 (12-11-2026): al empezar otra partida las moscas vuelven a su sitio. El juego original no lo
+hacia: seguian donde se quedaron en la partida anterior y podian salir las dos en la pantalla de
+salida (fallo del original, no de esta version).
+
+v1.9 (12-11-2026): Humphrey entero en sprites durante el salto. Los dos dibujos mas grandes del salto
+miden 40x40 (con dibujo de 38x38) y los sprites cubrian solo 32x32: su lado derecho y su parte de abajo
+se quedaban en silueta negra. Ahora, mientras es grande, Humphrey usa 3x3 sprites (48x48). Mientras
+dura, las demas figuras tienen 5 grupos de sprites en vez de 7, y en MSX1 (4 sprites por linea) una
+figura a la altura de Humphrey puede perder trozos (Humphrey tiene prioridad y sale siempre entero).
+
+v1.10 (12-11-2026): los sprites de Humphrey en color 12 (verde oscuro); el resto de figuras siguen
+blancas. En el aire, la ayuda para girar recoloca el doble por vuelta (8 px en vez de 4).
+
+v1.11 (17-11-2026):
+- Prioridad entre sprites mas justa: las figuras se reparten los planos hacia delante en una vuelta y
+  hacia atras en la siguiente. Antes, de dos figuras vecinas en la lista, una iba delante 4 vueltas de
+  cada 5 y, en el limite de 4 sprites por linea del MSX1, casi siempre se perdia la misma.
+
+v1.12 (18-11-2026):
+- Silueta recortada: en las casillas, cada figura con sprite deja en negro solo su contorno y los
+  huecos oscuros; donde va el dibujo del sprite queda el fondo. Con el sprite visible se ve igual;
+  cuando un sprite no sale (limite de 4 por linea) se ve el contorno hueco en vez de una mancha negra.
+- Ritmo fijo del scroll (como en O Limoeiro): cada paso de scroll sale 8 cuadros despues del anterior a
+  50 Hz (10 a 60 Hz). Antes caian cada 5 a 10 cuadros. Para contar cuadros el juego abre ahora las
+  interrupciones fuera de los tramos delicados; la interrupcion de la BIOS se queda en lo minimo.
+- Velocidad en partida al azar: ~98 ms por vuelta (antes ~96).
+
+
+v1.13 (21-11-2026):
+- Opcion de dificultad en el menu: debajo de INICIO sale "D-DIFICULTAD" y "NORMAL"; con la D pasa a
+  "TEN PIEDAD" (y vuelta). Ten piedad: se empieza con 3 vidas mas (8), las moscas no salen hasta la
+  fase 10 y en las fases 1 a 5 hay un enemigo menos, el de la zona mas concurrida al aparecer.
+  NORMAL es el juego de siempre.
+- Las moscas se dibujan por delante de Humphrey (antes las tapaba). Mientras Humphrey es grande en el
+  salto (3x3 sprites) va el primero para no perder trozos.
+- Volcado mas rapido de las casillas en el retrazado (bucle de OUTI seguidos, idea de Westen House EX
+  de Santi Ontanon): ~95 ms por vuelta (antes ~98). Lo justo para no pasarse de la velocidad del VDP
+  del MSX1 (comprobado con la sonda de accesos demasiado rapidos de openMSX, en PAL y NTSC).
+- build.py dice cuantos bytes libres quedan en cada hueco de codigo (herramientas/libres.py).
+Probada en openMSX: Philips VG-8020, Sony HB-F900 y Panasonic FS-A1WSX, mapper automatico (ASCII16) y
+forzado (ASCII8, Konami, Konami SCC); comprueba_pantalla 0 fallos.
+
+v1.14 (22-11-2026): cada personaje con su color (elegidos por Ruben sobre personajes_colores.png).
+- Humphrey verde oscuro (12), tambien encogiendose; la mosca y las moscas grandes magenta (13); cada
+  uno de los 29 enemigos con el suyo. Los estallidos siguen en blanco.
+- La tabla de colores va en la VRAM libre (1D00h): una entrada por cada 32 bytes de grafico. Al empezar
+  cada fase se rellena la parte de las 4 copias de enemigos de esa fase.
+Probada en openMSX (VG-8020, HB-F900, FS-A1WSX; mapper automatico ASCII16) en las fases 1, 10, 25 y 40
+y en Â«ten piedadÂ»: comprueba_pantalla 0 fallos y el color de cada sprite es el de su personaje.
+
+v1.15 (22-11-2026): menos sprites por figura, con los recortes de Ruben.
+- Graficos recortados (Ruben, fuentes/hoja_recortada.png): la mosca (tambien mirando al otro lado) y los
+  enemigos T3, T6, T8, T9, T13, T14, T21, T24 y T28. Lo que era dibujo y ya no lo es queda en negro.
+- Cada cuadro de enemigo y de mosca usa ahora solo los sprites que tienen dibujo (1, 2, 3 o 4), colocados
+  en un hueco de 32x32 que puede bajar hasta 7 filas y correrse 8 px a la derecha. Los que sobran no
+  se ponen (no cuentan para el limite de 4 sprites por linea del MSX1: menos parpadeo).
+  Con 1 sprite: T6. Con 2 en algun cuadro: la mosca, T2, T3, T4, T7, T9, T10, T12, T13, T14, T24, T26.
+- La disposicion de cada cuadro va en la tabla de colores de la VRAM (la entrada siguiente a su color).
+Probada en openMSX (VG-8020, HB-F900, FS-A1WSX; mapper automatico ASCII16 y tres forzados), fases 1,
+10, 25 y 40, Â«ten piedadÂ»: comprueba_pantalla 0 fallos; comprueba_lay: cada grupo de sprites lleva
+todo el dibujo de su cuadro con su forma, y los sprites escondidos no tienen dibujo.
+
+v1.15b (22-11-2026): arreglada la basura de la fila de abajo a la izquierda (debajo de Â«PtsÂ»), que salia
+siempre al empezar partida en la v1.15 (no por la tecla D). El codigo nuevo de empezar fase se cargaba en
+8200h, donde el juego guarda los colores del marcador mientras esta el menu (8000h-82FFh, de la VRAM
+3500h-37FFh). Ahora va en 8300h, como el del menu.
+
+v1.15c (22-11-2026): la silueta de Humphrey (y de las demas figuras) ya no se descoloca al moverse en
+vertical. Fallaba desde la v1.12 (silueta recortada): con la figura a media casilla en vertical, las filas
+de abajo sin dibujo se componian con la plantilla equivocada y salia negro o dibujo viejo donde no tocaba.
+Medido cuadro a cuadro en el VG-8020: cuadros con el contorno de Humphrey mal, del 10 % al 0 %.
+
+v1.15d (22-11-2026): una mosca podia salir con el dibujo de otra figura (el loro, o Humphrey) justo
+despues de un salto. Desde la v1.13 las moscas se ponen antes que Humphrey, y en esa vuelta usaban el
+modo de reparto de patrones del salto anterior: compartian grupo con otra figura. Probado con 200
+vueltas con saltos en VG-8020, HB-F900 y FS-A1WSX: ningun grupo de patrones compartido.
+
+v1.15e (22-11-2026): la mosca vuelve a su dibujo original (con sus alas), en magenta. Otra vez ocupa 4
+sprites; el resto de recortes siguen igual.
+
+v1.16 (22-11-2026): la mosca reducida a 16x16 en sus dos cuadros (y volteados), en magenta. Reducida con
+GfxForge, de VC-Anvil (gf escalar, metodo moda, por zonas: cuerpo, alas y contorno), con las alas
+vueltas a tramar y un contorno negro de 1 px. Cada mosca ocupa ahora 1 sprite en vez de 4.
+
+v1.16b (22-11-2026):
+- Pantalla de fase: el numero sube 4 px y queda centrado con las letras de Â«FASEÂ» (en el original iba
+  4 px mas bajo).
+- Humphrey vuelve a ser verde mientras salta (desde la v1.14 cogia el color de la ultima figura).
+
+v1.17 (22-11-2026): scroll lateral sin mezclas en los bordes.
+- La columna que entra por un lado se escribia (dibujo y color) antes de girar la pantalla, y hasta el
+  giro se veia en el borde contrario; desde la v1.12 (ritmo fijo) eso podia durar varios cuadros. Ahora
+  se manda en el mismo retrazado que la tabla de nombres, justo despues y de arriba abajo, por delante
+  del barrido. Medido con 3 muestras por cuadro en el VG-8020: filas con el borde adelantado, de 341
+  de 357 a 5 de 399. A 60 Hz (C-BIOS MSX1 JP), de 389 de 399 a 9 de 357.
+- A 60 Hz, las 5 o 6 filas de arriba de la columna que entra pueden salir un cuadro tarde (el retrazado
+  es mas corto).
+
+v1.17b (22-11-2026): baldosas que se quedaban sin pintar al girar. Con los giros faciles (desde la
+version turbo) se puede pulsar el giro unos pixeles antes de llegar a la casilla y Humphrey se recoloca
+solo. En vertical, esa recolocacion no pintaba la baldosa que se dejaba atras (en la cinta original no
+pasa, porque ahi no se puede girar hasta estar en la casilla). Encontrado con la grabacion de Ruben.
+
+v1.17c (22-11-2026): la «baldosa fantasma» de la esquina de arriba. En cada paso de scroll, la columna
+que entra se mandaba despues de toda la tabla de nombres (8 ms tras el comienzo del cuadro); a 50 Hz el
+barrido ya iba por la fila 0, y las casillas de arriba de esa columna salian un cuadro con lo que habia
+en su sitio de la VRAM: la columna que se iba por el otro lado (en la fase 1, las baldosas pintadas,
+rojas). A 60 Hz pasaba en las filas 3-15. Ahora la tabla de nombres y la columna van fila a fila
+(primero la casilla que entra, luego los nombres), siempre por delante del barrido. Medido con una
+captura por cuadro y scroll forzado: casillas que entran con otra cosa, VG-8020 de 10 a 0, HB-F900 y
+FS-A1WSX (60 Hz) de 82 a 0, HB-20P 0. Encontrado con la grabacion de Ruben (HB-20P).
+
+v1.17d (22-11-2026): baldosas moviles (las rojas de las cuatro flechas). El juego te da por subido en
+cuanto entras 4 px en ella y la baldosa arranca; despues te arrastra 8 px cada vez, igual que se mueve
+ella, pero si estabas desplazado te quedabas una columna atras y al acabar la casilla caias por el hueco
+(asi es en la cinta original). Ahora, al arrancar, Humphrey se coloca justo encima y viaja con ella.
+Probado con la grabacion de Ruben (fase 4): antes caia a 401,9 s; ahora llega con la baldosa al final.
+
+v1.17e (22-11-2026): parpadeo de sprites mas suave. En MSX1 caben 4 sprites por linea; cuando hay mas,
+alguno no sale y la figura se queda en silueta negra. Hasta ahora el orden de los sprites giraba una vez
+por vuelta del juego (unos 5 cuadros), asi que el que perdia desaparecia una decima de segundo seguida,
+y se notaba mucho. Ahora hay dos tablas de sprites (la segunda con el orden al reves) y la interrupcion
+las alterna en cada cuadro, como Dunk Shot: el que pierde cambia cada cuadro y se ve como un sprite algo
+transparente en vez de un parpadeo lento. Humphrey (y la mosca que va delante de el) siguen siendo los
+primeros en las dos tablas: nunca parpadean. Medido en las fases 4, 9 y 24, a 50 y a 60 Hz: un sprite
+perdido seguia perdido 5-7 cuadros seguidos; ahora 1,5-2 de media, y 2 de cada 3 veces solo un cuadro.
+
+v1.17f (22-11-2026): ya se puede bajar de la baldosa movil parada. La v1.17d colocaba a Humphrey encima
+de la baldosa cada vez que esta intentaba arrancar; parada contra una pared, lo intenta en cada vuelta y
+te devolvia al centro sin dejarte salir (grabacion de Ruben). Ahora solo te coloca encima cuando la
+baldosa se mueve de verdad (su primer paso). Probado con las dos grabaciones: con la baldosa parada te
+bajas andando, y montado en ella sigues sin caerte.
+
+v1.17g (23-11-2026): baldosa movil, las cuatro direcciones. La v1.17f colocaba a Humphrey encima en la
+«fase 1» de la baldosa, que solo es su primer paso hacia la derecha y hacia abajo; hacia la izquierda y
+hacia arriba el primer paso es la fase 2, asi que lo recolocaba un paso tarde, se quedaba atras y caia
+(grabacion de Ruben, entrando desde la derecha). Ahora se coloca en el primer paso de verdad en cada
+direccion. Probado en las cuatro, entrando centrado y hasta 12 unidades descentrado por cada lado: sin
+caidas; y parada o al acabar el viaje deja bajarse andando hacia cualquier lado libre.
+El movimiento a saltos no se ha podido suavizar: la baldosa (como el scroll) avanza 8 px por vuelta del
+juego, y con scroll cada vuelta dura 8 cuadros.
+
+v1.17h (24-11-2026): Humphrey «dividido en dos». Con los giros faciles, al pulsar arriba o abajo sin estar
+centrado en la casilla, el juego te deslizaba de lado 4 px por vuelta con la figura de frente (o de
+espaldas). Esas figuras no tienen dibujo para la media posicion (solo la de lado), y durante una vuelta
+el juego componia a Humphrey con trozos de dos figuras vecinas: medio Humphrey a cada lado (captura y
+grabacion de Ruben). Ahora ese deslizamiento va de 8 en 8 px, sin pasar por la media posicion, y de paso
+el giro tarda una vuelta menos. Viene de la version turbo; no era de los sprites.
+
+v1.17i (24-11-2026): teletransporte instantaneo. En el original, al pisar la casilla TELE TRANS la
+pantalla viaja 96 columnas hasta el destino, de 2 en 2 por vuelta (unos 9 s). Nuestro scroll rapido solo
+sabe avanzar de 1 en 1 columna, y en ese viaje repintaba la pantalla entera en cada vuelta: 0,4 s por
+vuelta, casi 19 s y a tirones (grabacion de Ruben). Ahora la pantalla salta de una vez al destino con un
+solo repintado, y la camara se acaba de colocar con el scroll normal (1 s). CAMBIO respecto al original:
+ya no se ve el recorrido entre las dos casillas.
+
+v1.18 (24-11-2026): enemigos originales y Humphrey a tres colores (pedido de Ruben).
+- Enemigos, moscas y estallidos vuelven a ser como en el original: dibujos de 24x24 sin recortar (fuera los
+  recortes de la v1.15 y la mosca de 16x16 de la v1.16) y pintados en las casillas, sin sprites. Ya no
+  parpadean nunca ni dependen del limite de 4 sprites por linea.
+- Humphrey: en las casillas queda su silueta negra y encima van sprites de tres colores segun la hoja de
+  Ruben (fuentes/humphrey_3colores.png): verde, amarillo y blanco. herramientas/h3_gen.py reparte cada
+  color de cada cuadro en sprites de 16x16 colocados para no pasar de 4 por linea: 4-6 sprites por cuadro
+  en los 12 cuadros normales, todos dentro del limite. Los dos cuadros grandes del salto (40x40, 11 sprites)
+  se pasan en 7-9 lineas: ahi algun trozo de color alterna cada cuadro (se ve algo transparente).
+- Los sprites de Humphrey (101, 3,6 KB) no caben en la memoria del juego: el arranque los copia a la RAM
+  que hay debajo de la BIOS (pagina 0) y el juego la conecta un momento, con las interrupciones cerradas,
+  cada vez que cambia de cuadro. Hace falta un MSX con 64 KB de RAM en un solo slot (lo normal).
+Probada en openMSX: Philips VG-8020, Sony HB-20P y HB-10P, Canon V-20, Sanyo MPC-100, Gradiente Expert
+Plus (MSX1); Sony HB-F900 y Philips NMS 8250 (MSX2); Panasonic FS-A1WSX (MSX2+) y FS-A1GT (turbo R).
+
+v1.18b (24-11-2026): rayas en las manos de Humphrey al saltar. No es un fallo: en esas lineas los tres
+colores piden 5 o 6 sprites y el MSX1 pinta 4; el que sobra no sale en esa linea y se ve la silueta negra
+(alternando cada cuadro). Reparto mejorado (bandas tambien desde la derecha): las lineas afectadas bajan de
+1 + 7 + 9 a 1 + 7 + 5 en los tres cuadros del salto. No hay reparto que las quite sin tocar el dibujo:
+fuentes/humphrey_3colores_lineas.png marca en rojo, a los lados de cada cuadro, las lineas que se pasan.
+
+v1.18c (24-11-2026): Humphrey a dos colores, verde y blanco (hoja nueva de Ruben, sin el amarillo). Todos
+los cuadros, tambien los del salto, caben ahora en 4 sprites por linea: se acabaron las rayas al saltar y
+Humphrey no parpadea nunca. 4 sprites por cuadro andando, 5-7 en el salto; 73 en total (2,6 KB).
+
+v1.18d (24-11-2026): sprite y mascara de Humphrey andando de lado. Al mirar a la derecha el juego da la
+vuelta a los dos cuadros de paso juntos y cada uno queda en el sitio del otro; los sprites no lo tenian en
+cuenta y uno de cada diez cuadros llevaba el paso cambiado (unos pixeles de sprite fuera de la silueta).
+Corregido: medido cuadro a cuadro, 0 fallos sin scroll. Queda pendiente el cuadro suelto de desfase en
+los pasos de scroll (la silueta llega un cuadro despues que el sprite en 2 de cada 3 pasos).
+
+v1.18e (24-11-2026): sprite y silueta de Humphrey en los pasos de scroll. En cada paso la tabla de nombres
+tarda 14 ms y las casillas con la silueta nueva iban detras, con el barrido ya pasado: durante un cuadro se
+veia el sprite nuevo sobre la silueta vieja (en 2 de cada 3 pasos). Ahora, antes de esperar el cuadro, se
+apartan las casillas de la cola que caen en el cuadro de Humphrey y se mandan las primeras, justo despues
+de los sprites. A 60 Hz el retrazado es mas corto y la tabla de nombres no puede ir por delante del
+barrido: ahi, en los pasos de scroll, se espera a que empiece la imagen y se escribe todo por detras del
+barrido, de modo que tabla, sprites y silueta aparecen juntos en el cuadro siguiente.
+Medido cuadro a cuadro con scroll forzado y Humphrey andando (herramientas/sincronia.py): de 27-35 cuadros
+desfasados por prueba a 0 (uno suelto en una de ocho pruebas), a 50 Hz (HB-20P, VG-8020, V-20) y a 60 Hz
+(HB-F900, FS-A1WSX, FS-A1GT, MSX1 japones). Sin pantallas partidas ni baldosa fantasma.
+
+v1.19 (24-11-2026): dos tablas de nombres, para que sprite y silueta coincidan siempre en los pasos de
+scroll. Antes, en cada paso, la tabla de nombres (14 ms con la columna que entra) se escribia en el
+retrazado y las casillas de la cola (las siluetas) iban detras, con el barrido ya pasado. Ahora hay dos
+tablas, en 1800h y 1C00h: la que no se ve se escribe con calma antes de esperar el cuadro y en el retrazado
+solo se cambia un registro del VDP (R#2), de golpe. Despues, en orden de pantalla y siempre por delante del
+barrido, van la columna que entra y la cola, intercaladas por filas; las primeras casillas, seguidas, en el
+retrazado. El codigo nuevo va en la RAM de debajo de la BIOS (fuentes/p0.asm), junto a los sprites de
+Humphrey. Se acaba el arreglo de la v1.18e (casillas de Humphrey primero, espera a 60 Hz): ya no hace falta.
+Medido en openMSX: pantalla correcta en todas las vueltas (herramientas/comprueba_pantalla.py, VG-8020,
+HB-20P, HB-F900, FS-A1WSX); sprite y silueta de Humphrey, 0 cuadros desfasados con scroll forzado a 50 y
+60 Hz (herramientas/sincronia.py); ningun cuadro con la pantalla partida ni baldosa fantasma en el borde
+(herramientas/giro_entero.py, bordes_fantasma.py); maximo 4 sprites por linea.
+Hay tambien una version con todos los personajes en sprites (Humphrey_sprites_todos_v1.19.zip, con su
+propio LEEME).
+
+v1.19b (24-11-2026): basurilla en el borde por el que entra el scroll. La columna que entra iba intercalada
+con la cola de casillas, por filas, y en las filas de abajo el barrido llegaba antes que ella: durante un
+cuadro el borde ensenaba lo que acababa de salir por el otro lado. Ahora la columna va entera primero, en el
+retrazado, y la cola detras (como en la version con todos en sprites). Medido cuadro a cuadro con scroll
+forzado en los dos sentidos (herramientas/bordes_fantasma.py): de 124 casillas de borde malas a 0 en el
+VG-8020, y 0 en el HB-F900. Sprite y silueta de Humphrey siguen en 0 cuadros desfasados (HB-20P y HB-F900).
+
+v1.19c (24-11-2026): casillas mal en las filas de arriba tras un paso de scroll (omr de Ruben). Desde que la
+columna que entra va entera primero (v1.19b), ya llena el retrazado, y las primeras casillas de la cola, que
+se mandaban seguidas a toda velocidad, caian ya con la imagen en marcha: el VDP perdia bytes y en las filas
+de arriba quedaban trozos de baldosa equivocados hasta que se volvian a pintar. Ahora, en los pasos de
+scroll, toda la cola va a la velocidad segura. Comprobado con volcados en cada paso de scroll forzado en los
+dos sentidos, comparando la tabla que se ve con lo que pide el juego (herramientas/comprueba_visible.py):
+en la v1.19b 152 casillas mal, ahora 0 (HB-20P, VG-8020, HB-F900). Sin bordes fantasma ni pantalla partida,
+y sprite y silueta de Humphrey siguen en 0 cuadros desfasados.
+
+v1.20 (25-11-2026): repaso de fondo de la sincronia entre sprites, casillas y scroll.
+La regla: cada cuadro tiene que ensenar los sprites y las siluetas de la MISMA vuelta del juego. Medida nueva,
+cuadro a cuadro (trabajo/g_todo.tcl + herramientas/oraculo2.py): siete muestras de la memoria de video por
+cuadro, comparadas con lo que el juego deja al acabar cada vuelta, en las fases 1, 5, 12 y 20, con saltos,
+con y sin scroll forzado, a 50 y 60 Hz. Lo que encontro en la v1.19c: en la fase 1 todo bien, pero en la
+fase 20 (muchas baldosas animadas) el 16 % de los cuadros llevaba la silueta de Humphrey de otra vuelta que
+su sprite. Dos causas y sus arreglos:
+- La cola de casillas que se manda con los sprites llevaba TODAS las casillas que cambian. Con muchas
+  baldosas animadas se llenaba (126): lo que no cabia se mandaba antes de tiempo, la silueta incluida, y lo
+  que cabia tardaba varios cuadros en salir. Ahora a la cola solo van las casillas de la caja de Humphrey;
+  las demas (enemigos, baldosas animadas) se mandan en el momento, que no tienen que coincidir con nada.
+  La cola no pasa de unas 30 casillas y sale entera en el retrazado.
+- En un paso de scroll todo el retrazado se va en la columna que entra. Ahora el paso se ensena en dos
+  cuadros: en el primero cambia la tabla de nombres, entra la columna y el sprite que habia se corre 8 px
+  junto con el decorado (su silueta viaja con el); en el segundo se mueven sprite y silueta, como en una
+  vuelta sin scroll.
+Resultado: 0 cuadros mezclados en las 14 pruebas (antes 16 % en la fase 20). Sin pantalla partida ni
+baldosas fantasma; pantalla correcta tras cada paso (VG-8020, HB-20P, HB-F900, FS-A1WSX).
+
+v1.21 (28-11-2026): para probar, la tecla 0 da la fase por terminada y pasa a la siguiente (con su rotulo y sus
+puntos, como si se hubiera pintado entera).
+
+v1.21b (28-11-2026): al acabar la fase (o al pasarla con 0, o al morir) la pantalla se borra de arriba abajo en
+unos 10 cuadros y los sprites se quitan al empezar: ese rato se veian las siluetas sin su sprite. Ahora la
+pantalla se apaga mientras se borra y se enciende con el rotulo ya puesto.
+
+v1.21c (28-11-2026): Â«la mascara se vaÂ» al saltar (captura y omr de Ruben, fase 7). Los atributos de los sprites
+de cada vuelta se preparaban en el hueco que queda detras de los buferes de las figuras, si quedaban 128
+bytes. Con Humphrey saltando (su figura de 40x40) y muchos enemigos no quedaban: esa vuelta no se movia ningun
+sprite, y las siluetas (y el scroll) seguian sin ellos. En el omr pasa tres veces, las tres en un salto con 7
+figuras. Ahora los atributos tienen sitio fijo en la RAM de debajo de la BIOS y hay sprites nuevos en todas
+las vueltas.
+
+v1.22 (28-11-2026): dificultad Â«ten piedadÂ» mas suave. Sin moscas hasta la fase 25 (antes, hasta la 10); dos
+enemigos menos en las fases 1-10 y uno menos en las 11-30 (antes, uno menos en las fases 1-5). Se quitan los
+que aparecen en la zona mas concurrida de cada fase. La dificultad normal no cambia.
+La version con todos los personajes en sprites queda descartada (decision de Ruben): se queda en la v1.21c.
+
+v1.23 (28-11-2026): version definitiva. Quitado el truco de pruebas de la tecla 0 (pasar de fase).
+
+v1.24 (29-11-2026): fuera la opcion R-REDEFINIR del menu (la tecla R ya no hace nada). D-DIFICULTAD sube a su
+fila, con la dificultad elegida debajo. Quedan T-TECLADO (cursores y espacio), J-JOYSTICK, D-DIFICULTAD,
+E-EMPEZAR y A-REEMPEZAR.
+
+v1.25 (29-11-2026): menu, al elegir T-TECLADO o J-JOYSTICK desaparecian opciones o salian con basura. Fallo
+nuestro desde la v1.13: el enganche que anade D-DIFICULTAD al final del menu ocupaba 3 bytes donde habia 1 y
+pisaba la primera instruccion de la rutina que pone los colores de las opciones; salian con un color al
+azar (a veces negro: la linea no se veia). Rutina rehecha: la opcion elegida en azul y la otra en su color.

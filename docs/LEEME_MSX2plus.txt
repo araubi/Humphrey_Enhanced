@@ -1,0 +1,257 @@
+HUMPHREY MSX2+ - prototipo 41: menu sin «redefinir» (28-11-2026)
+=========================================================================
+Humphrey (c) 1988 Zigurat Software / Made in Spain. Programa y graficos originales: J. Granados.
+Esta version: codigo propio de araubi con Claude. El juego es el desensamblado de la cinta original
+(sus reglas, sus 40 fases, su musica) en la RAM; lo nuevo es todo el dibujo, en SCREEN 5.
+Graficos de color: pantallas, marcador, 30 enemigos y Humphrey con chaqueta amarilla de la version
+girada; los bloques de las 40 fases salen del juego original pasados a color (tramas a tonos lisos,
+sombras lisas). GfxForge se uso solo para preparar los graficos de la version girada.
+
+Fichero: Humphrey_MSX2plus_p41.rom (512 KB, mapper ASCII16; openMSX lo reconoce solo).
+Maquina: MSX2+ o turbo R (V9958). Probado en openMSX: Panasonic FS-A1WSX y Sony HB-F1XDJ.
+
+Menu (el del juego original, con las pantallas de GfxForge): T teclado (cursores y barra), J joystick,
+D dificultad (normal / Â«ten piedadÂ»),
+E empezar, A reempezar en la fase donde se acabo la partida. Si no se toca nada sale la tabla de records.
+Al acabar: GAME OVER y, si hay record, se escribe el nombre (izquierda / derecha cambian la letra, el salto
+la da por buena).
+Teclas: cursores para andar, barra para saltar (y para pasar las pantallas). ESC pausa y ESC + SHIFT
+abandona, como en el original. Truco del original: E + A + S + Y a la vez = vidas infinitas.
+
+Que hay
+- Pantallas de carga, creditos y menu; "FASE nn", "FASE TERMINADA" y "FIN DE PARTIDA" con la letra
+  del juego original.
+- Las 40 fases con su decorado de color, orientacion original, scroll horizontal por hardware del
+  V9958 de pixel en pixel (R#26/R#27 con mascara), marcador fijo abajo con sus cifras.
+- Enemigos y moscas pintados en el fondo (doble pagina, sin parpadeo); Humphrey en sprites de tres
+  capas; las baldosas que se pintan, las animadas y la placa del marcador cambian como en el original.
+
+Novedades de p41
+- Fuera la opcion R (redefinir teclas) del menu: la fila ya no sale y el resto sube a su sitio.
+
+Novedades de p40
+- «Ten piedad» como en la MSX1 v1.22: sin moscas hasta la fase 24 (antes salian ya en la 10), dos enemigos
+  menos en las fases 1-10 y uno menos en las 11-30 (antes, uno menos en las 1-5). Se quitan los que aparecen
+  en la zona mas concurrida de cada fase, la misma tabla que la MSX1.
+- Quitado el truco de pruebas del 0 (pasar de fase): esta es la version definitiva.
+
+Novedades de p39
+- Humphrey ya no se teletransporta a otro sitio al saltar junto a una esquina. Lo provocaba la ayuda para girar
+  en el aire (de p32): al recolocarlo le podia dejar en una posicion que el juego no admite (las casillas son de
+  24 px guardadas en 32) y al moverse el juego lo llevaba varias casillas mas alla.
+
+Novedades de p38
+- En las pantallas "FASE nn" y "FASE TERMINADA" el marcador ensena los puntos, las baldosas y las vidas de la
+  partida. Antes salian las cifras con que viene dibujado el marcador (vidas 5) hasta empezar a jugar: al reponer
+  el marcador en esas pantallas no se repintaban sus cifras.
+- Menos lentitud donde hay losetas electricas. Las electricas cambian cada vuelta y hay que copiar sus bloques
+  a las tres paginas de pantalla; antes cada bloque iba en tres tiras de 8 px y, si estaba fuera de la pantalla,
+  se esperaba igual al VDP para luego no pintar nada. Ahora el bloque entero va en una sola copia y los que no
+  se ven se saltan. Medido en openMSX con tu omr de la segunda fase: la vuelta del juego pasa de 12 cuadros a
+  9-10 (el ritmo normal es 7). Sigue habiendo algo de lentitud ahi: el limite es lo que tarda el VDP en copiar.
+
+Novedades de p37
+- Al perder una vida la pantalla ya no viaja deslizandose hasta el principio del nivel (con Humphrey «volando»):
+  se rehace de golpe en el punto de salida. Pasaba cuando la pantalla estaba a menos de 97 px del principio.
+
+Novedades de p36
+- Las casillas de estrellas ya no cambian de dibujo cuando pasa la loseta movil. Mientras la loseta va en
+  sprites, las dos casillas que pisa a medias se pintaban con la misma estrella, la de una de ellas; ahora cada
+  una con la suya. Y la casilla donde empieza la loseta, al irse, queda con la estrella que tenia.
+
+Novedades de p35
+- Saltar en el sitio cerca del borde de la zona central ya no mueve la pantalla. En el aire el juego corre la
+  posicion de Humphrey hacia atras, y la camara lo tomaba como un paso; ahora mira donde esta su sombra.
+
+Novedades de p34
+- Las losetas que se pintan al lado de las electricas ya no se quedan parpadeando entre pintadas y sin pintar.
+  Las electricas cambian de color cada vuelta y llenaban la lista de bloques pendientes de copiar a la otra
+  pagina de pantalla; lo que se pintaba en ese momento se perdia para esa pagina.
+
+Novedades de p33
+- Al dar la vuelta la loseta movil, la casilla de cielo estrellado donde se daba la vuelta se reponia con otro
+  dibujo de estrellas. Es un fallo del juego original (la loseta guarda lo que tiene debajo en dos sitios y, al
+  cambiar de sentido, usaba el que no era); corregido.
+
+Novedades de p32
+- La ayuda para girar en las esquinas (deslizarse a la casilla libre si Humphrey no esta justo alineado) ya
+  funciona tambien saltando. En el aire se miraba la altura del salto en vez de la de su sombra y no lo
+  recolocaba nunca.
+
+Novedades de p31
+- Arreglado un cuadro suelto con el decorado corrido y las figuras rotas. Pasaba cuando el trabajo de un retrazado
+  se alargaba hasta el siguiente mientras sonaba la musica: el segundo se hacia con la memoria de la musica puesta.
+  Ahora espera a que acabe la musica y se hace despues.
+
+Novedades de p30
+- Arreglado un fallo de la 29: a veces salia una columna de losetas a medias en el borde (la que entra con el
+  scroll). Si la columna nueva se pedia justo mientras el juego preparaba otra copia, no se pintaba.
+
+Novedades de p29
+- Musica: el canal C es el que comparten los efectos (al andar, casi a cada paso). Llevaba los acordes y tambien
+  las respuestas del tenor (los «relevos», cuando la melodia calla), que se cortaban con los efectos. Ahora el
+  tenor va en el canal A (el de la melodia, que en esos compases esta libre) y C solo lleva acordes. Sin efectos
+  suena igual que los rags aprobados.
+- El cambio del marcador llega como mucho 5 lineas tarde (hay 6 de margen): la copia de rodajas de bloques
+  prepara su orden antes de cortar las interrupciones.
+
+Novedades de p28
+- El marcador ya no sale un cuadro «agrandado» (corrido con el scroll del decorado y sin la mascara). Pasaba
+  cuando se perdia el aviso de la linea donde empieza el marcador: la consulta de ese aviso que hacia la musica
+  podia cruzarse con una interrupcion (y entonces tambien se perdia un cuadro de musica), y otras consultas
+  hechas para que el aviso no llegase tarde se lo comian alguna vez. Ahora la musica lo consulta sin
+  interrupciones, esas otras consultas no estan y los tramos sin interrupciones son mas cortos.
+  Medido en 10186 cuadros de juego: ningun cuadro sin el cambio del marcador ni sin musica (con tu grabacion,
+  la version 27 perdia 2 de unos 1000).
+
+Novedades de p27
+- La musica ya no se corta con los efectos: cuatro de los efectos de sonido del juego acababan llamando a una rutina de la BIOS que calla los tres canales del PSG, y la musica se quedaba muda un
+  cuadro. Ahora solo se calla el canal de los efectos.
+- Si mientras suena la musica llega otro retrazado, su cuadro de musica ya no se pierde (la musica se iba
+  retrasando un cuadro de vez en cuando).
+
+Novedades de p26
+- El scroll arranca sin retardo: el primer paso tras estar parado iba a menos de la mitad de velocidad (se
+  calculaba con el tiempo que Humphrey llevaba quieto) y la pantalla se quedaba 3-4 px atras antes de coger el
+  ritmo. Ahora arranca ya a la velocidad de andar.
+
+Novedades de p25
+- Loseta movil arriba y abajo: tambien va en sprites mientras lleva a Humphrey, y los dos se mueven 1 px por
+  cuadro en vez de saltar 8 px cada vuelta. (Medido subiendo y bajando en la fase 4.)
+- Marcador: quitadas las tres causas que quedaban del temblor (el cambio de slot de la musica, que iba por la
+  BIOS; una seccion larga sin interrupciones al publicar cada vuelta; otra al copiar las rodajas de los bloques).
+  Medido en 1437 cuadros con scroll y loseta: el cambio del marcador nunca llega mas de 3 lineas tarde (hay 7 de
+  margen; antes, hasta 8).
+
+Novedades de p24
+- La camara sigue siempre a Humphrey. Hay una zona central (Humphrey entre los 80 y los 152 px de la pantalla)
+  en la que la pantalla no se mueve; al llegar a su margen derecho o izquierdo, Humphrey se queda en el margen
+  y el fondo se desliza a su paso (4 px por vuelta andando, 8 px en la loseta movil), repartido cuadro a cuadro.
+  El original esperaba a que llegase casi al borde y entonces corria 96 px de golpe.
+
+Novedades de p23
+- Scroll suave en la loseta movil: mientras lleva a Humphrey en horizontal, la loseta ya no va pintada en el
+  fondo a saltos de 8 px; va en sprites, fija con Humphrey, y la pantalla se desliza 1 px por cuadro. Si la
+  camara aun no se mueve (al principio del viaje o hacia el otro lado), son la loseta y Humphrey los que
+  avanzan de pixel en pixel. Al parar, la loseta vuelve al fondo.
+- El scroll va a velocidad constante: antes corria 8 px y paraba hasta el siguiente paso del juego; ahora
+  reparte esos 8 px en los cuadros que tarda el juego en pedir el paso siguiente.
+- Marcador: la musica se toca con las interrupciones abiertas, asi el cambio del marcador no espera por ella.
+  Medido en un viaje de ida y vuelta de 1214 cuadros: ninguno con mas de 6 lineas de retraso (antes, hasta 32).
+
+Novedades de p22
+- Loseta movil: Humphrey va encima de ella y la pantalla los sigue. Antes el scroll iba hasta 24 px por detras
+  de la loseta (1 px por cuadro, ella 8 px por vuelta) y Humphrey se dibujaba respecto a donde iba la pantalla:
+  salia una casilla por delante de la loseta y la loseta iba a saltos. Ahora, mientras te arrastra, la pantalla
+  avanza con la loseta (8 px cada vuelta, como el original) y al bajarte vuelve el scroll suave.
+- Al acabar una fase ya no se ve la pantalla corrida: se borra con el scroll puesto y despues sale el texto.
+- Marcador: la raya negra salia cuando la linea del marcador llegaba con las interrupciones cortadas (al pintar
+  rodajas de bloques y en la musica). Medido en openMSX: de 13 cuadros tarde de cada 330 a 1 de cada 500.
+- «FASE nn»: el numero, a la altura de las letras.
+- Al morir sale el humo (las tres figuras de nube del original), como en los enemigos.
+- Musica del juego 2 pasos de volumen mas alta.
+
+Novedades de p21
+- La solapa de la gabardina de Humphrey ya no sale blanca cuando mira hacia abajo: el color de la capa
+  amarilla/blanca de sus sprites se elegia por linea para todo Humphrey, y en las lineas donde estan los ojos
+  (blancos) ganaba el blanco tambien en la solapa del otro lado. Ahora se elige por cada sprite de 16 px.
+  Queda algun punto suelto en la punta de la solapa cuando ojo y solapa caen en el mismo sprite.
+
+Novedades de p20
+- Humphrey ya no da botes al caminar de lado: su nuevo cuadro (los de lado llevan dentro 4 px de avance) se
+  ensenaba unos cuadros antes de moverlo a su nueva posicion, mientras el juego esperaba el ritmo. Ahora el
+  cuadro y la posicion cambian a la vez.
+
+Novedades de p19
+- Sin botes al caminar en horizontal: la pantalla se desliza de pixel en pixel hacia su nuevo sitio, pero
+  Humphrey se colocaba respecto a donde estaba la pantalla en ese momento, asi que saltaba 8 px y volvia
+  hacia atras con el deslizamiento. Ahora se coloca respecto a donde va la pantalla: el fondo se desliza
+  y el no da botes.
+
+Novedades de p18
+- La loseta movil ya no se ve como la de la botella al moverse: el original la mueve de 8 en 8 px con bloques
+  nuevos hechos de columnas suyas y de la vecina; ahora esos bloques se componen al momento con los dibujos de
+  color de la fase.
+
+Novedades de p17
+- Truco: pulsando 0 durante la partida, la fase se da por terminada y se pasa a la siguiente (tras la 40,
+  el final).
+
+Novedades de p16
+- Corregida una carrera que podia dejar una tira de 8 px de otro bloque encima de uno (como el bloque verde
+  con la franja azul de la fase 1): al repintar un bloque que cambia, la interrupcion del scroll podia dar ese
+  hueco del anillo a otra columna entre la comprobacion y el dibujo.
+
+Novedades de p15
+- La musica ya no se corta con los efectos: los efectos del juego suenan solo en el canal C del PSG y la musica
+  en A y B (y tambien en C mientras no suena ningun efecto).
+
+Novedades de p14
+- Humphrey ya no va a saltos al caminar: cada vuelta del juego se ensena exactamente cada 7 cuadros. Antes
+  se esperaba al principio de la vuelta y lo que tardaba el dibujo (variable) hacia que unos pasos duraran 6
+  cuadros y otros 8. Medido en openMSX caminando: antes 54 de 74 pasos a 7 cuadros; ahora 75 de 76.
+
+Novedades de p13
+- Sin el tembleque de Humphrey cuando la mosca se le cruza: recortar sus sprites con el hueco de la mosca
+  tardaba 40-65 ms (la vuelta del juego se alargaba 3-4 cuadros). Ahora sus sprites se cargan como siempre y
+  solo se retocan los que cruza la mosca, con su mascara preparada al empezar la fase: unos 20 ms mas.
+
+Novedades de p12
+- Sin la franja azul arriba en la pantalla de FASE (las pantallas del menu dejaban pintadas las lineas 0-11).
+- Marcador sin la rayita negra: el cambio al marcador se pide 3 lineas antes y, si la interrupcion esta
+  esperando al VDP, lo hace ella misma; medido en openMSX, siempre cae en la franja negra de encima.
+
+Novedades de p11
+- Sin el pantallazo verde entre los creditos y el menu (la paleta se pone a negro mientras se carga el juego).
+- El salto ya no sale recortado: los dos cuadros grandes (40x40) van con una rejilla de 3x3 sprites.
+- El cambio al marcador se hace una linea antes: sin la rayita negra arriba a la izquierda.
+- La mosca se ve por delante de Humphrey tambien cuando su cuadro no cambia (antes, en ese caso, se seguia
+  ensenando la mitad de sprites sin el hueco de la mosca).
+
+Novedades de p10
+- Las sombras que echan los bloques sobre las baldosas vecinas se ven: en el original son el dibujo de la
+  baldosa en puntos sobre negro; ahora esa zona se rehace y se pinta un tono mas oscuro (antes los puntos se
+  convertian en lineas de tono normal y la sombra casi desaparecia).
+
+Novedades de p9
+- El marcador ya no baila: las pantallas del menu y de records pisaban el marcador de una de las dos paginas
+  del juego, y al alternar las paginas se veia saltar. Ahora se repone al empezar cada fase.
+- El marcador sube y queda justo debajo del decorado, como en MSX1 (lineas 186-205, con una franja negra
+  fina encima donde se hace el cambio al marcador).
+
+Novedades de p8
+- Mas rapido: el marcador solo repinta una cifra cuando cambia (antes se repintaban todas en cada vuelta y
+  se llevaban un tercio del tiempo). Medido en openMSX (FS-A1WSX): 117-119 ms por vuelta con musica, el
+  ritmo del original (p6 sin musica: 134 ms; p7 con musica: 158 ms).
+- La mosca se ve por delante de Humphrey: Humphrey va en sprites y la mosca en el fondo, asi que cuando se
+  cruzan los sprites de Humphrey se cargan con el hueco de la mosca.
+- Enemigos animados: los que el original pintaba con un solo dibujo (mirando a un lado o al otro) alternan
+  ahora sus dos cuadros, sin darse la vuelta.
+
+Musica (nueva en p7): cada fase tiene su rag, diez composiciones nuevas para el PSG hechas con ChipForge
+(musica original de Claude para araubi; reproductor ChipForge de VC-Anvil, con permiso de su autor solo en los
+juegos de araubi). Fases 1, 11, 21 y 31: rag 1; fases 2, 12, 22 y 32: rag 2; ... fases 10, 20, 30 y 40: rag 10.
+Usa los tres canales de tono del PSG; cuando suena un efecto del juego (salto, baldosa, muerte...) la musica
+le deja el PSG mientras dura su envolvente y sigue despues sin perder el compas. En las pantallas de texto,
+menu y final suena la musica del original, como antes. El reproductor va en el segmento 3 de la RAM (el de la
+pagina 0, que el juego no usa) y los rags en un banco de la ROM. Compuesta a 60 Hz (MSX2+ japoneses).
+
+Pantalla final (desde p6): al acabar la fase 40, Humphrey duerme feliz en su cama, con gorro de dormir
+y los pies asomando por la colcha, y el suelo es la baldosa pintada del juego, en la perspectiva del dibujo
+y con la luz de la luna que entra por la ventana. Es la ilustracion que dio araubi como referencia, pasada a
+SCREEN 5 (256x212, 16 colores con gf cuantizar de GfxForge), con la sonrisa retocada a mano y el texto del
+final original arriba a la izquierda con la letra del juego. Suenan sus dos melodias y despues GAME OVER y
+records como en el original. (Sustituye a la del whisky de la p5.)
+
+Mejoras de la version MSX1 (las mismas rutinas)
+- Giro suavizado en las esquinas: si Humphrey no esta justo alineado (hasta 16 px), se acerca solo a
+  la casilla por la que puede girar (dos veces por vuelta en el aire).
+- Dificultad Â«ten piedadÂ»: 8 vidas, sin moscas hasta la fase 10 y un enemigo menos en las fases 1-5.
+- Baldosa movil (la de las cuatro flechas) que ya no te deja atras, y teletransporte instantaneo.
+- Las moscas vuelven a su sitio al empezar partida.
+
+Lo que falta o se sabe
+- Los records no se guardan al apagar (como en el original).
+- Los dos cuadros grandes del salto de Humphrey (40x40) van recortados a 32x32.
+- Las baldosas animadas pueden ir una vuelta por detras en una de las dos paginas.
+- Probadas a mano las fases 1 a 13 (pasando de una a otra); el resto, sin mirar una a una.
