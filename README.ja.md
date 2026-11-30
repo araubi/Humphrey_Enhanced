@@ -4,7 +4,7 @@
 
 **Humphrey**（Zigurat Software / Made in Spain、1988年。プログラムとグラフィック：J. Granados）の MSX1・MSX2・MSX2+ 用の改良版3本です。3本ともテープから逆アセンブルした原作のエンジンを使います。ルール、40面、得点は原作と同じです。新しくしたのはグラフィック、操作、難易度です。MSX2 版と MSX2+ 版には新しい音楽もあります。
 
-![MSX2 版のロード画面](capturas/portada.png)
+![Humphrey Enhanced の表紙](capturas/portada.png)
 
 ## バージョン
 

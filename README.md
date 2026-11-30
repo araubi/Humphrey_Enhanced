@@ -4,7 +4,7 @@
 
 Tres versiones mejoradas de **Humphrey** (Zigurat Software / Made in Spain, 1988; programa y gráficos de J. Granados) para MSX1, MSX2 y MSX2+. Las tres usan el motor del juego original, desensamblado de la cinta: las reglas, las 40 fases y la puntuación no cambian. Lo nuevo es el dibujo, el control, la dificultad y, en MSX2 y MSX2+, la música.
 
-![Pantalla de carga de la versión MSX2](capturas/portada.png)
+![Portada de Humphrey Enhanced](capturas/portada.png)
 
 ## Versiones
 

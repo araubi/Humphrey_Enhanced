@@ -4,7 +4,7 @@
 
 Three enhanced versions of **Humphrey** (Zigurat Software / Made in Spain, 1988; code and graphics by J. Granados) for MSX1, MSX2 and MSX2+. All three use the engine of the original game, disassembled from the tape. The rules, the 40 stages and the scoring do not change. The graphics, the controls and the difficulty are new. The MSX2 and MSX2+ versions also have new music.
 
-![Loading screen of the MSX2 version](capturas/portada.png)
+![Humphrey Enhanced cover](capturas/portada.png)
 
 ## Versions
 
