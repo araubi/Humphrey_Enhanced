@@ -10,13 +10,13 @@ Three enhanced versions of **Humphrey** (Zigurat Software / Made in Spain, 1988;
 
 | Version | File | Size | Mapper | Machine | SHA-1 |
 |---|---|---|---|---|---|
-| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 or higher | `5a47492cc89e50171d639578a958b0e3f5bc18ad` |
+| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 or higher | `5b895a40a9eb19fd796fb88946531fda375155f0` |
 | MSX2 | `Humphrey Enhanced MSX2 v1.0.rom` | 512 KB | ASCII16 | MSX2 or higher | `0db307577a49b36c94e57394ad3e17845392b104` |
 | MSX2+ | `Humphrey Enhanced MSX2+ v1.0.rom` | 512 KB | ASCII16 | MSX2+ or turbo R | `f3479fbcfb99770bedaaf9335e2fb76b66350505` |
 
 The ROM files are in the [v1.0 release](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.0). openMSX detects the mapper automatically.
 
-- **MSX1.** The white parts of the characters are sprites. The black outline stays in the background. The game runs faster and turns are easier. Tested in openMSX with Philips VG-8020, Sony HB-F900 and Panasonic FS-A1WSX.
+- **MSX1.** The white parts of the characters are sprites. The black outline stays in the background. The game runs 1.4 to 1.6 times faster than the original, and turns are easier. A limiter keeps the same pace at 50 Hz and at 60 Hz (study in `docs/INFORME_velocidad_MSX1.md`, in Spanish). Tested in openMSX with Philips VG-8020, Sony HB-F900 and Panasonic FS-A1WSX.
 - **MSX2.** The board turns 90 degrees, in SCREEN 5, with hardware vertical scroll. The tiles, the enemies and the screens have new colour graphics. The game has 10 new ragtime tunes for the PSG. Tested in openMSX with Sony HB-F900, Philips NMS 8250, Panasonic FS-A1, FS-A1F and FS-A1WSX.
 - **MSX2+.** The board keeps the original orientation, in SCREEN 5, with pixel-by-pixel horizontal scroll from the V9958 (R#26 and R#27). It uses the colour graphics and the music of the MSX2 version. Tested in openMSX with Panasonic FS-A1WSX and Sony HB-F1XDJ.
 

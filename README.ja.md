@@ -10,13 +10,13 @@
 
 | 版 | ファイル | 容量 | メガロム | 機種 | SHA-1 |
 |---|---|---|---|---|---|
-| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 以上 | `5a47492cc89e50171d639578a958b0e3f5bc18ad` |
+| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 以上 | `5b895a40a9eb19fd796fb88946531fda375155f0` |
 | MSX2 | `Humphrey Enhanced MSX2 v1.0.rom` | 512 KB | ASCII16 | MSX2 以上 | `0db307577a49b36c94e57394ad3e17845392b104` |
 | MSX2+ | `Humphrey Enhanced MSX2+ v1.0.rom` | 512 KB | ASCII16 | MSX2+ または turbo R | `f3479fbcfb99770bedaaf9335e2fb76b66350505` |
 
 ROM は [v1.0 リリース](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.0) にあります。openMSX はメガロムの種類を自動で判別します。
 
-- **MSX1 版。** キャラクターの白い部分はスプライト、黒い輪郭は背景で表示します。動きが速く、曲がるのが簡単です。openMSX の Philips VG-8020、Sony HB-F900、Panasonic FS-A1WSX で確認しました。
+- **MSX1 版。** キャラクターの白い部分はスプライト、黒い輪郭は背景で表示します。原作の1.4〜1.6倍の速さで動き、曲がるのが簡単です。リミッターにより、50 Hz でも 60 Hz でも同じ速さです（調査：`docs/INFORME_velocidad_MSX1.md`、スペイン語）。openMSX の Philips VG-8020、Sony HB-F900、Panasonic FS-A1WSX で確認しました。
 - **MSX2 版。** 盤面を90度回転し、SCREEN 5 のハードウェア縦スクロールで表示します。タイル、敵、各画面はカラーで描き直しました。PSG 用の新しいラグタイム10曲が入っています。openMSX の Sony HB-F900、Philips NMS 8250、Panasonic FS-A1、FS-A1F、FS-A1WSX で確認しました。
 - **MSX2+ 版。** 盤面は原作の向きのまま、SCREEN 5 で V9958 の1ドット単位の横スクロール（R#26、R#27）を使います。グラフィックと音楽は MSX2 版と同じです。openMSX の Panasonic FS-A1WSX と Sony HB-F1XDJ で確認しました。
 

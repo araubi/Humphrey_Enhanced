@@ -343,3 +343,10 @@ v1.25 (29-11-2026): menu, al elegir T-TECLADO o J-JOYSTICK desaparecian opciones
 nuestro desde la v1.13: el enganche que anade D-DIFICULTAD al final del menu ocupaba 3 bytes donde habia 1 y
 pisaba la primera instruccion de la rutina que pone los colores de las opciones; salian con un color al
 azar (a veces negro: la linea no se veia). Rutina rehecha: la opcion elegida en azul y la otra en su color.
+
+v1.26 (30-11-2026) = Humphrey Enhanced MSX1 v1.0 publicada. LIMITADOR de velocidad. Sin el, cada vuelta del juego
+duraba de 2 a 7 cuadros segun lo que se moviera en pantalla (75-115 ms de media segun la fase; el original,
+170-185 ms fijos): con pocos enemigos corria mas, y TEN PIEDAD iba hasta un 20 % mas rapido que NORMAL. Ahora
+ninguna vuelta dura menos de 5 cuadros a 50 Hz ni de 6 a 60 Hz (100 ms en los dos casos). Medido en las fases 1,
+6, 10, 20, 25 y 30, en NORMAL y TEN PIEDAD, a 50 y 60 Hz: 107-127 ms de media por vuelta, entre 1,4 y 1,6 veces
+mas rapido que el original. La sincronia entre sprite y silueta no cambia. Estudio: docs/INFORME_velocidad_MSX1.md.

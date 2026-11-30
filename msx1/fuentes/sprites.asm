@@ -36,7 +36,7 @@ WRTVRM		equ 004Dh
 	org 746Ch			; LD HL,(D_7379) -> anota la figura
 	call SPR_ANOTA
 	org 7B41h			; en BUCLE, tras el volcado van los sprites
-	call VUELCA_SPR2
+	call PRE_ESPERA			; (v1.26: con el limitador delante)
 	org 7BD8h			; PIERDE_VIDA volcaba por su cuenta (sin sprites): las peticiones de esa
 	call VUELCA_SPR2		; vuelta se quedaban y salian sprites fantasma al empezar la vida (v1.5)
 	org PREPARA_LISTA_VRAM
@@ -736,11 +736,24 @@ ESPERA_R:
 	jr nc,.e
 	ld hl,TICS
 	inc (hl)
+	; v1.26, LIMITADOR: ninguna vuelta dura menos de 5 cuadros a 50 Hz ni de 6 a 60 Hz (100 ms). Sin el, la
+	; vuelta duraba de 2 a 7 cuadros segun lo que se moviera en pantalla (INFORME_velocidad.md): con pocos
+	; enemigos el juego corria mas, y «ten piedad» iba mas rapido que la dificultad normal. RITMO = 8 (50 Hz)
+	; o 10 (60 Hz): minimo = RITMO / 2 + 1. T_VUE = TICS al acabar la espera de la vuelta anterior.
+	ld a,(RITMO)
+	rrca
+	inc a
+	ld b,a
+	ld a,(hl)
+	ld hl,T_VUE
+	sub (hl)
+	cp b
+	jr c,.e				; aun no han pasado: otro cuadro
 	ld a,(ROFF8)
 	ld b,a
 	ld a,(NT_ROFF8)
 	cp b
-	ret z				; esta vuelta no hay paso de scroll
+	jr z,.fin			; esta vuelta no hay paso de scroll
 	ld a,(TICS)
 	ld hl,T_ULT
 	sub (hl)
@@ -758,7 +771,27 @@ ESPERA_R:
 	ld a,(TICS)
 	sub b
 	ld (T_ULT),a
+.fin:
+	ld a,(TICS)
+	ld (T_VUE),a
 	ret
+T_VUE:		db 0			; (v1.26) TICS de la ultima vuelta ensenada
+; PRE_ESPERA (v1.26, de BUCLE 7B41h, en lugar de VUELCA_SPR2, a la que salta al acabar): la espera del limitador se hace aqui, ANTES de volcar, hasta
+; que falten dos cuadros; asi las casillas de fondo (que se mandan en el momento) no salen varios cuadros antes
+; que los sprites y la cola. ESPERA_R espera despues el comienzo de cuadro que toca.
+PRE_ESPERA:
+	ei				; (TICS lo cuenta la interrupcion)
+	ld a,(RITMO)
+	rrca
+	dec a
+	ld b,a				; minimo - 2: el volcado que viene ahora tarda entre uno y dos cuadros
+.l:
+	ld a,(TICS)
+	ld hl,T_VUE
+	sub (hl)
+	cp b
+	jr c,.l
+	jp VUELCA_SPR2
 ; v1.18e (24-11-2026): sprite y silueta de Humphrey en los pasos de scroll. Con scroll, la tabla de nombres
 ; tarda 0,68 ms por fila (14 ms) y la cola llega a 115-126 casillas (los enemigos van en las casillas):
 ; VACIA mandaba las de Humphrey con el barrido ya pasado y el sprite (lo primero del retrazado) salia un
