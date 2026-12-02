@@ -10,32 +10,40 @@
 
 | 版 | ファイル | 容量 | メガロム | 機種 | SHA-1 |
 |---|---|---|---|---|---|
-| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 以上 | `5b895a40a9eb19fd796fb88946531fda375155f0` |
-| MSX2 | `Humphrey Enhanced MSX2 v1.0.rom` | 512 KB | ASCII16 | MSX2 以上 | `0db307577a49b36c94e57394ad3e17845392b104` |
-| MSX2+ | `Humphrey Enhanced MSX2+ v1.0.rom` | 512 KB | ASCII16 | MSX2+ または turbo R | `f3479fbcfb99770bedaaf9335e2fb76b66350505` |
+| MSX1 | `Humphrey Enhanced MSX1 v1.1.rom` | 64 KB | ASCII16 | MSX1 以上 | `3257d722d096396f6a04be8884a990a761f9b52f` |
+| MSX2 | `Humphrey Enhanced MSX2 v1.1.rom` | 512 KB | ASCII16 | MSX2 以上 | `563c133875daf0a295a4b2810743f9784608f2d7` |
+| MSX2+ | `Humphrey Enhanced MSX2+ v1.1.rom` | 512 KB | ASCII16 | MSX2+ または turbo R | `9cde45ef18868c5e5a09357ec94ef3144f1e9020` |
 
-ROM は [v1.0 リリース](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.0) にあります。openMSX はメガロムの種類を自動で判別します。
+ROM は [v1.1 リリース](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.1) にあります。openMSX はメガロムの種類を自動で判別します。
 
 - **MSX1 版。** キャラクターの白い部分はスプライト、黒い輪郭は背景で表示します。原作の1.4〜1.6倍の速さで動き、曲がるのが簡単です。リミッターにより、50 Hz でも 60 Hz でも同じ速さです（調査：`docs/INFORME_velocidad_MSX1.md`、スペイン語）。openMSX の Philips VG-8020、Sony HB-F900、Panasonic FS-A1WSX で確認しました。
 - **MSX2 版。** 盤面を90度回転し、SCREEN 5 のハードウェア縦スクロールで表示します。タイル、敵、各画面はカラーで描き直しました。PSG 用の新しいラグタイム10曲が入っています。openMSX の Sony HB-F900、Philips NMS 8250、Panasonic FS-A1、FS-A1F、FS-A1WSX で確認しました。
 - **MSX2+ 版。** 盤面は原作の向きのまま、SCREEN 5 で V9958 の1ドット単位の横スクロール（R#26、R#27）を使います。グラフィックと音楽は MSX2 版と同じです。openMSX の Panasonic FS-A1WSX と Sony HB-F1XDJ で確認しました。
 
+## v1.1 の変更点
+
+- 矢印付きのメニュー。カーソルキーまたはジョイスティックで操作します。
+- ジョイスティックのボタンで、ロード画面、クレジット画面、面の表示、ハイスコア表を進めます。
+- ゲームを開始した機器（キーボードかジョイスティック）で操作します。
+
 ## スクリーンショット
 
 | | |
 |---|---|
-| ![MSX1、クレジット](capturas/msx1_titulo.png) | ![MSX1、1面](capturas/msx1_juego.png) |
-| MSX1：クレジット | MSX1：1面 |
+| ![MSX1、メニュー](capturas/msx1_menu.png) | ![MSX1、1面](capturas/msx1_juego.png) |
+| MSX1：メニュー | MSX1：1面 |
 | ![MSX2、メニュー](capturas/msx2_menu.png) | ![MSX2、1面](capturas/msx2_juego.png) |
 | MSX2：メニュー | MSX2：1面（回転） |
-| ![MSX2+、ロード画面](capturas/msx2plus_titulo.png) | ![MSX2+、1面](capturas/msx2plus_juego.png) |
-| MSX2+：ロード画面 | MSX2+：1面 |
+| ![MSX2+、メニュー](capturas/msx2plus_menu.png) | ![MSX2+、1面](capturas/msx2plus_juego.png) |
+| MSX2+：メニュー | MSX2+：1面 |
 
 ## 遊び方
 
-    openmsx -machine Sony_HB-F900 -cart "Humphrey Enhanced MSX2 v1.0.rom"
+    openmsx -machine Sony_HB-F900 -cart "Humphrey Enhanced MSX2 v1.1.rom"
 
-メニューはスペイン語です。**T** キーボード、**J** ジョイスティック、**D** 難易度（NORMAL または TEN PIEDAD＝「お手やわらかに」）、**E** スタート。
+メニューはスペイン語で、TECLADO（キーボード）、JOYSTICK（ジョイスティック）、DIFICULTAD（難易度：NORMAL または TEN PIEDAD＝「お手やわらかに」）、EMPEZAR（スタート）、REEMPEZAR（続きから）の5項目です。矢印はカーソルキーかジョイスティック1で動かし、スペースかボタン1で選びます。EMPEZAR または REEMPEZAR を選んだ機器（キーボードかジョイスティック）でゲームを操作します。T、J、D、E、A のキーでも選べます。
+
+ジョイスティックのボタンで、ロード画面、クレジット画面、面の表示、ハイスコア表も先へ進めます。
 
 | キー | 動作 |
 |---|---|

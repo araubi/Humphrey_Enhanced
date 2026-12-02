@@ -1621,6 +1621,10 @@ WPSG_SFX:
 	out (0A1h),a
 	ei
 	ret
+MUS_BOT:				; (v1.1, MUSICA_HASTA_TECLA 4150h) la musica se corta tambien con el boton (Z = fuera)
+	call TECLA_SALTO2
+	ret z
+	jp MUSICA
 FIN_H4:
 	ASSERT FIN_H4 <= 759Fh
 	org VUELCA_VRAM
@@ -1896,27 +1900,222 @@ TRUCO0:
 FIN_H5:
 	ASSERT FIN_H5 <= 4F7Ah
 	org 4CC0h			; OPCIONES_MENU, MODO_TECLADO, MODO_CURSORES, MODO_JOYSTICK, L_4BF9: el BORRA_PANTALLA
-	nop				; que va antes de PANTALLA_MENU sobra (MENU5 pinta todo)
-	nop
-	nop
+	call FL_RESET			; que va antes de PANTALLA_MENU sobra (MENU5 pinta todo; v1.1: y la flecha, otra vez)
 	org 4AB6h
-	nop
-	nop
-	nop
-	org 4AE3h
-	nop
-	nop
-	nop
+	call FL_RESET
+	; (v1.1: sin el parche de 4AE3h: MODO_CURSORES es ahora AUTO_CTRL)
 	org 4BAAh
-	nop
-	nop
-	nop
-	org 4C0Ah
-	nop
-	nop
-	nop
+	call FL_RESET
+	; (v1.1: sin el parche de 4C0Ah: MODO_REDEFINIR es ahora el menu con cursor)
 	org 4ABFh			; T = cursores y barra (como la version MSX1)
 	db 80h,08h,10h,08h,40h,08h,20h,08h,01h,08h
+
+; ------------------------------------------------------------------------------------------------
+; v1.1 (2-12-2026, Ruben): MENU CON CURSOR, como la MSX1 v1.1 (v1.27 de sprites.asm) y la MSX2 girada. Una flecha
+; a la izquierda de TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR (sin las letras) sube y baja con los cursores
+; o el joystick 1; se confirma con la barra o el boton 1. T, J, D, E y A siguen como atajos. Al confirmar EMPEZAR o
+; REEMPEZAR, el control de la partida es el aparato usado. Sin sitio libre de una pieza: va en los huecos de
+; PANTALLA_MENU (49FAh), TEXTO_MENU (4A52h), MODO_CURSORES (4AD2h) y MODO_REDEFINIR (4BF9h), y en FIN_H2/H3/H4.
+	org 49FAh			; (PANTALLA_MENU es JP MENU5: lo demas no se usa)
+MENU_DESP:				; A = 0 (nada) o la opcion: 1 teclado, 2 joystick, 3 dificultad, 4 empezar, 5 reempezar
+	or a
+	jr nz,.op
+	ld a,5				; nada con el cursor: las teclas de antes, como atajos (T aqui; E, J, D y A desde 4CDAh)
+	call SNSMAT
+	and 2
+	jp z,MODO_TECLADO
+	jp 4CDAh
+.op:	dec a
+	jp z,MODO_TECLADO
+	dec a
+	jp z,MODO_JOYSTICK
+	dec a
+	jp z,DIF5
+	push af
+	call AUTO_CTRL
+	pop af
+	dec a
+	jp z,4CE3h
+	jp L_4A8D
+	ASSERT $ <= 4A24h
+	org 4A52h			; (TEXTO_MENU: el texto ya no se pinta; quedan D_4A24, D_4A32, D_4A41 y D_4A51)
+TECLA_SALTO2:				; Z si la barra o el boton 1 del joystick 1 (M_SRC dice cual). Conserva BC, DE y HL.
+	push bc
+	ld a,8
+	call SNSMAT
+	pop bc
+	and 1
+	jr nz,.joy
+	ld (M_SRC),a
+	ret
+.joy:	push bc
+	push de
+	push hl
+	ld a,1
+	call GTTRIG
+	pop hl
+	pop de
+	pop bc
+	inc a
+	ret nz
+	inc a
+	ld (M_SRC),a
+	xor a
+	ret
+	ASSERT $ <= 4A79h
+	org 4AD2h			; (MODO_CURSORES: la tecla C es ahora la D)
+AUTO_CTRL:				; el control es el aparato con el que se ha confirmado EMPEZAR o REEMPEZAR
+	ld a,(L_4B30)
+	cp 0C3h				; (JP: las rutinas de teclas apuntan al joystick)
+	ld a,(M_SRC)
+	jp z,AUTO_TEC
+	or a
+	ret z
+	ld de,JOY_DERECHA
+	ld hl,L_4B30
+	ld b,5
+.l:	ld (hl),0C3h
+	inc hl
+	ld (hl),e
+	inc hl
+	ld (hl),d
+	ld a,e
+	add a,4
+	ld e,a
+	ld a,l
+	add a,6
+	ld l,a
+	djnz .l
+	jp AUTO_COLJ
+	ASSERT $ <= 4AFBh
+	org 4BF9h			; (MODO_REDEFINIR, sin uso desde p41)
+MENU_LEE:				; cursores (fila 8), joystick 1, barra y boton; solo lo recien pulsado. A como MENU_DESP
+	ld hl,M_CNT			; (1 de cada 16 pasadas: el bucle del menu lleva el tempo de la musica)
+	dec (hl)
+	jr nz,.solo
+	ld (hl),16
+	ld a,8
+	call SNSMAT
+	cpl
+	ld b,a
+	push bc
+	ld a,1
+	call GTSTCK
+	pop bc
+	ld e,a
+	ld c,0
+	bit 5,b
+	jr nz,.u
+	ld a,e
+	cp 1
+	jr nz,.nu
+.u:	inc c
+.nu:	bit 6,b
+	jr nz,.d
+	ld a,e
+	cp 5
+	jr nz,.nd
+.d:	set 1,c
+.nd:	call TECLA_SALTO2
+	jr nz,.nf
+	set 2,c
+.nf:	ld hl,M_ANT
+	ld a,(hl)
+	cpl
+	and c
+	ld (hl),c
+	ld c,a
+	ld hl,M_CUR
+	rra
+	jr nc,.c1
+	ld a,(hl)
+	or a
+	jr z,.c1
+	dec (hl)
+.c1:	bit 1,c
+	jr z,.c2
+	ld a,(hl)
+	cp 4
+	jr z,.c2
+	inc (hl)
+.c2:	push bc
+	call .dib
+	pop bc
+	xor a
+	bit 2,c
+	ret z
+	ld a,(M_CUR)
+	inc a
+	ret
+.solo:	call .dib
+	xor a
+	ret
+.dib:	ld hl,M_CUR			; la flecha solo cuando se mueve o se ha repintado el menu (M_DIB = FFh)
+	ld a,(M_DIB)
+	cp (hl)
+	ret z
+	cp 0FFh
+	jr z,.nb
+	push hl
+	ld c,0
+	call FLECHA_P
+	pop hl
+.nb:	ld a,(hl)
+	ld (M_DIB),a
+	ld c,0FFh
+	jp FLECHA_P
+FLECHA_P:				; la flecha (C = FFh) o su hueco (C = 0) en la fila A (0-4) del menu: pagina 0, X 42-57
+	ld e,a
+	ld d,0
+	ld hl,M_Y
+	add hl,de
+	ld e,(hl)			; E = linea
+	ld a,c
+	and FL_BLANCO*11h
+	ld (FL_C),a
+	xor a				; r = 0
+.l:	push af
+	push de
+	ld d,0
+	ld c,21
+	call LINEA_A
+	di
+	call SETW
+	pop de
+	pop af
+	push af
+	cp 5
+	jr c,.a
+	neg
+	add a,8				; min(r, 8 - r)
+.a:	inc a
+	ld c,a				; bytes de flecha
+	ld b,8
+.x:	ld a,c
+	or a
+	jr z,.o
+	dec c
+	ld a,(FL_C)
+.o:	out (98h),a
+	djnz .x
+	ei
+	inc e
+	pop af
+	inc a
+	cp 9
+	jr nz,.l
+	ret
+	DISPLAY "fin menu A: ",/H,$
+	ASSERT $ <= 4CC0h
+	org 4CD0h			; OPCIONES_MENU: el menu con cursor en lugar de mirar las teclas una a una
+	call MENU_LEE
+	jp MENU_DESP
+	org 5532h+1			; ESPERA (rotulos y records): tambien con el boton del joystick
+	dw TECLA_SALTO2
+	org 554Ch+1
+	dw TECLA_SALTO2
+	org 4150h			; MUSICA_HASTA_TECLA
+	call MUS_BOT
 	org 4D0Fh			; la C (sin uso) pasa a ser la D: dificultad
 	db 02h
 	org 4D10h+1
@@ -2204,6 +2403,10 @@ A_AIRE:
 	call AJN			; se le suma sin dejarla en un hueco (p38)
 	pop hl
 	xor a
+	ret
+FL_RESET:				; (v1.1, al repintar el menu: 4AB6h, 4BAAh y 4CC0h) la flecha se vuelve a pintar
+	ld a,0FFh
+	ld (M_DIB),a
 	ret
 FINVARS:
 	ASSERT FINVARS <= 0F380h
@@ -4019,6 +4222,14 @@ RAM_1:
 	ret
 RB1:	db 0
 PAL_J:	ds 32				; paleta del juego (la pone el arranque)
+; (v1.1) variables del menu con cursor (aqui, por sitio)
+M_Y:		db 44, 61, 77, 110, 126	; lineas de TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR
+M_CUR:		db 3
+M_DIB:		db 0FFh
+M_CNT:		db 1
+M_ANT:		db 7
+M_SRC:		db 0
+FL_C:		db 0
 FIN_CODIGO:
 	ASSERT FIN_CODIGO <= VARS
 
@@ -4344,6 +4555,13 @@ MUS_FASE:
 	xor a
 	ld (D_6F20),a
 	ret
+AUTO_TEC:				; (v1.1, AUTO_CTRL) se confirmo con la barra y el control era el joystick
+	or a
+	ret nz
+	call PON_TECLAS
+	db 80h,08h,10h,08h,40h,08h,20h,08h,01h,08h	; cursores y barra (como MODO_TECLADO, 4ABFh)
+	ld bc,D_4A24
+	jp AUTO_COL
 FIN_H2:
 	ASSERT FIN_H2 <= 7435h
 
@@ -4439,6 +4657,15 @@ FINAL5:
 	call ENCIENDE
 	call L_7C8A
 	jp FIN_PARTIDA
+AUTO_COLJ:				; (v1.1) la opcion de control marcada en el menu: JOYSTICK
+	ld bc,D_4A32
+AUTO_COL:				; (BC)
+	ld a,7
+	ld (D_4A24),a
+	ld (D_4A32),a
+	ld a,5
+	ld (bc),a
+	ret
 FIN_H3:
 	ASSERT FIN_H3 <= 7379h
 

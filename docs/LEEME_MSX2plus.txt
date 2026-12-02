@@ -1,3 +1,13 @@
+Version 1.1 (2-12-2026, Ruben): menu con cursor y joystick, como la MSX1 v1.1.
+- Menu: TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR, sin las letras delante. Una flecha a la izquierda
+  sube y baja con los cursores o el joystick 1 (no da la vuelta en los extremos); se elige con la barra o el
+  boton 1. Al entrar esta en EMPEZAR. T, J, D, E y A siguen valiendo como atajos.
+- Al elegir EMPEZAR o REEMPEZAR se juega con el aparato con el que se ha elegido: boton = joystick, barra = teclado.
+- Las pantallas de carga y creditos, los rotulos (FASE nn, FASE TERMINADA, GAME OVER) y la tabla de records se
+  pasan tambien con el boton del joystick. El nombre del record se sigue escribiendo con el teclado.
+- NORMAL y TEN PIEDAD alineados con las demas opciones.
+- El menu mira los mandos 1 de cada 16 pasadas y pinta la flecha solo al moverla: la musica del menu no se frena.
+
 HUMPHREY MSX2+ - prototipo 41: menu sin «redefinir» (28-11-2026)
 =========================================================================
 Humphrey (c) 1988 Zigurat Software / Made in Spain. Programa y graficos originales: J. Granados.
@@ -7,7 +17,7 @@ Graficos de color: pantallas, marcador, 30 enemigos y Humphrey con chaqueta amar
 girada; los bloques de las 40 fases salen del juego original pasados a color (tramas a tonos lisos,
 sombras lisas). GfxForge se uso solo para preparar los graficos de la version girada.
 
-Fichero: Humphrey_MSX2plus_p41.rom (512 KB, mapper ASCII16; openMSX lo reconoce solo).
+Fichero: Humphrey Enhanced MSX2+ v1.1.rom (512 KB, mapper ASCII16; openMSX lo reconoce solo).
 Maquina: MSX2+ o turbo R (V9958). Probado en openMSX: Panasonic FS-A1WSX y Sony HB-F1XDJ.
 
 Menu (el del juego original, con las pantallas de GfxForge): T teclado (cursores y barra), J joystick,

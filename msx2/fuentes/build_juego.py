@@ -29,7 +29,11 @@ MIXT = bytes(cerca(tuple((TMS[b >> 4][k] + TMS[b & 15][k]) / 2 for k in range(3)
 def abre_pant(n):                                # (29-11, Ruben: fuera "redefinir": en el menu, las filas de debajo suben 16 lineas)
     im = Image.open(os.path.join(G, 'gf', 'imagenes', 'pant', n + '_s5.png')).convert('RGB')
     if n in ('menu', 'menup'):
-        a = np.array(im); a[72:162] = a[88:178].copy(); a[162:178] = 0; im = Image.fromarray(a)
+        a = np.array(im); a[72:162] = a[88:178].copy(); a[162:178] = 0
+        for y0, y1 in ((42, 55), (59, 74), (75, 87), (110, 119), (126, 135)): a[y0:y1, 36:70] = 0   # (v1.1: sin las letras T-, J-...: ahi va la flecha)
+        dx = 16 if n == 'menu' else 32           # (v1.1, Ruben) NORMAL / TEN PIEDAD alineados con las opciones (X 72)
+        f = a[88:108, 30:256 - dx].copy(); a[88:108, 30:256] = 0; a[88:108, 30 + dx:256] = f
+        im = Image.fromarray(a)
     return im
 def pantalla(n):
     im = np.array(abre_pant(n).convert('RGB')).astype(int)
@@ -225,6 +229,9 @@ with open(os.path.join(B, 'menu_datos.inc'), 'w') as f:
     for k in ('MENU_N', 'MENU_P', 'PJ_DIR'): f.write('%s equ 0%04Xh\n' % (k, dirs[k]))
     f.write('TXTMAP_DATOS macro\n db ' + ','.join(str(v) for v in TXTMAP) + '\n endm\n')
     f.write('DEG8M_DATOS macro\n db ' + ','.join(str(v) for v in DEG8M) + '\n endm\n')
+    _w = len(_cols) - 1                           # (v1.1) la flecha del menu, en el blanco de su paleta: 16 x 9 px
+    _fl = [[_w if x < 2 + 2 * min(r, 8 - r) else 0 for x in range(16)] for r in range(9)]
+    f.write('FLECHA_DATOS macro' + chr(10) + ' db ' + ','.join(str((_fl[r][2*x] << 4) | _fl[r][2*x+1]) for r in range(9) for x in range(8)) + chr(10) + ' endm' + chr(10))
 with open(os.path.join(B, 'rom_datos.inc'), 'a') as f: f.write('REP_LARGO equ %d' % os.path.getsize(os.path.join(B, 'musica', 'reproductor.bin')) + chr(10))
 with open(os.path.join(B, 'rom_datos.inc'), 'a') as f: f.write('BANCO15_LARGO\tequ %d\n' % len(b15))
 with open(os.path.join(B, 'rom_datos.inc'), 'a') as f: f.write('RAGS_LARGO	equ %d' % os.path.getsize(os.path.join(B, 'musica', 'rags.bin')) + chr(10))

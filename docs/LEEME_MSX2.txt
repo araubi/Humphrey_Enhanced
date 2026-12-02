@@ -1,8 +1,18 @@
+Version 1.1 (2-12-2026, Ruben): menu con cursor y joystick, como la MSX1 v1.1.
+- Menu: TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR, sin las letras delante. Una flecha a la izquierda
+  sube y baja con los cursores o el joystick 1 (no da la vuelta en los extremos); se elige con la barra o el
+  boton 1. Al entrar esta en EMPEZAR. T, J, D, E y A siguen valiendo como atajos.
+- Al elegir EMPEZAR o REEMPEZAR se juega con el aparato con el que se ha elegido: boton = joystick, barra = teclado.
+- Las pantallas de carga y creditos, los rotulos (FASE nn, FASE TERMINADA, GAME OVER) y la tabla de records se
+  pasan tambien con el boton del joystick. El nombre del record se sigue escribiendo con el teclado.
+- NORMAL y TEN PIEDAD alineados con las demas opciones.
+- El menu mira los mandos 1 de cada 16 pasadas y pinta la flecha solo al moverla: la musica del menu no se frena.
+
 Humphrey girado 90 grados en SCREEN 5 - VERSION DEFINITIVA (30-11-2026)
 Humphrey (Zigurat Software / Made in Spain, 1988). Programa y graficos: J. Granados.
 Dibujo girado, pantallas y codigo nuevo: araubi con Claude (codigo propio).
 
-Humphrey Enhanced MSX2 Girado (2026)(araubi)(ES).rom: 512 KB, mapper ASCII16 (openMSX la reconoce sola). Necesita MSX2.
+Humphrey Enhanced MSX2 v1.1.rom: 512 KB, mapper ASCII16 (openMSX la reconoce sola). Necesita MSX2.
 Probada en openMSX con Sony HB-F900 (60 Hz), Philips NMS 8250 (50 Hz), Panasonic FS-A1 (64 KB),
 FS-A1F y FS-A1WSX.
 

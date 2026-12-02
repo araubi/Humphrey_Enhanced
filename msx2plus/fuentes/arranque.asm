@@ -209,21 +209,35 @@ MOSTRAR:
 	call PALETA
 	jp ENCIENDE
 
-TECLA:
+TECLA:					; (v1.1, Ruben: la barra o un boton del joystick 1)
 .s:	ei
 	halt
-	ld a,(NEWKEY+8)
-	rra
-	jr nc,.s
+	call PULSADO
+	jr z,.s
 .p:	ei
 	halt
 	dec de
 	ld a,d
 	or e
 	ret z
+	call PULSADO
+	jr nz,.p
+	ret
+PULSADO:				; Z: barra o boton A/B del joystick 1 pulsado
 	ld a,(NEWKEY+8)
 	rra
-	jr c,.p
+	jr nc,.si
+	ld a,1
+	call 00D8h			; GTTRIG
+	or a
+	jr nz,.si
+	ld a,3
+	call 00D8h
+	or a
+	jr nz,.si
+	inc a
+	ret
+.si:	xor a
 	ret
 APAGA:
 	ld a,(RG1SAV)

@@ -350,3 +350,20 @@ duraba de 2 a 7 cuadros segun lo que se moviera en pantalla (75-115 ms de media 
 ninguna vuelta dura menos de 5 cuadros a 50 Hz ni de 6 a 60 Hz (100 ms en los dos casos). Medido en las fases 1,
 6, 10, 20, 25 y 30, en NORMAL y TEN PIEDAD, a 50 y 60 Hz: 107-127 ms de media por vuelta, entre 1,4 y 1,6 veces
 mas rapido que el original. La sincronia entre sprite y silueta no cambia. Estudio: docs/INFORME_velocidad_MSX1.md.
+
+v1.27 (2-12-2026) = Humphrey Enhanced MSX1 v1.1 (pendiente de publicar). MENU CON CURSOR Y JOYSTICK.
+- El menu se maneja con una flecha: sube y baja con los cursores o con el joystick 1 y se confirma con el
+  espacio o con el boton. Opciones: TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR. La flecha sale en EMPEZAR.
+- Al confirmar EMPEZAR o REEMPEZAR, la partida se juega con lo que se ha pulsado: con el boton, joystick; con el
+  espacio, teclado. Las opciones TECLADO y JOYSTICK siguen ahi para elegirlo a mano.
+- Las pantallas de creditos, los rotulos y la tabla de records se pasan tambien con el boton del joystick.
+- Las teclas T, J, D, E y A siguen funcionando como atajos, aunque ya no salen en pantalla.
+- El nombre de la tabla de records se sigue escribiendo con el teclado.
+
+v1.27b (2-12-2026): la musica del menu iba un 40 % mas lenta con el cursor. El bucle del menu marca el ritmo de
+la musica, y leer el joystick y pintar la flecha en cada pasada lo alargaba (de 1,66 a 2,34 ms). Ahora se lee una
+pasada de cada 16 y la flecha solo se pinta cuando se mueve o se repinta el menu: 1,70 ms por pasada (un 3 % mas
+que en la v1.0, que no se nota).
+
+v1.27c (2-12-2026): en el menu, NORMAL y TEN PIEDAD van alineados con las demas opciones (antes, una casilla
+doble mas a la izquierda).

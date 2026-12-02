@@ -984,7 +984,211 @@ RPAR_FIN:
 	ld hl,0
 	ld (HLAST),hl
 	jp PREPARA_ELECTRICOS
+; ------------------------------------------------------------------------------------------------
+; v1.1 (2-12-2026, Ruben): MENU CON CURSOR, como la MSX1 v1.1 (v1.27 de sprites.asm). Una flecha a la izquierda de
+; TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR (sin las letras de antes) sube y baja con los cursores o el
+; joystick 1 y se confirma con la barra o el boton 1. Las teclas T, J, D, E y A siguen como atajos. Al confirmar
+; EMPEZAR o REEMPEZAR, el control de la partida es el aparato usado. Aqui la flecha se pinta en la pagina 0.
+; MENU_DESP: A = 0 (nada) o la opcion elegida: 1 teclado, 2 joystick, 3 dificultad, 4 empezar, 5 reempezar.
+MENU_DESP:
+	or a
+	jr nz,.op
+	ld a,5				; nada con el cursor: las teclas de antes, como atajos
+	call SNSMAT			; (T aqui; E, J, D y A en el codigo original, desde 4CDAh)
+	and 2
+	jp z,MODO_TECLADO
+	jp 4CDAh
+.op:	dec a
+	jp z,MODO_TECLADO
+	dec a
+	jp z,MODO_JOYSTICK
+	dec a
+	jp z,DIF5
+	push af
+	call AUTO_CTRL
+	pop af
+	dec a
+	jp z,4CE3h			; empezar (la tecla E)
+	jp L_4A8D			; reempezar (la tecla A)
+; MENU_LEE: cursores (fila 8 con SNSMAT: con IM 2 la BIOS no rellena su bufer), joystick 1, barra y boton. Solo
+; cuenta lo recien pulsado (M_ANT). Mueve y pinta la flecha. Devuelve A como MENU_DESP.
+MENU_LEE:
+	ld hl,M_CNT			; (1 de cada 16 pasadas: el bucle del menu lleva el tempo de la musica)
+	dec (hl)
+	jr nz,.solo
+	ld (hl),16
+	ld a,8
+	call SNSMAT
+	cpl
+	ld b,a				; bit 5 arriba, bit 6 abajo
+	push bc
+	ld a,1
+	call GTSTCK
+	pop bc
+	ld e,a
+	ld c,0
+	bit 5,b
+	jr nz,.u
+	ld a,e
+	cp 1
+	jr nz,.nu
+.u:	inc c
+.nu:	bit 6,b
+	jr nz,.d
+	ld a,e
+	cp 5
+	jr nz,.nd
+.d:	set 1,c
+.nd:	call TECLA_SALTO2
+	jr nz,.nf
+	set 2,c
+.nf:	ld hl,M_ANT
+	ld a,(hl)
+	cpl
+	and c
+	ld (hl),c
+	ld c,a				; C = lo recien pulsado
+	ld hl,M_CUR
+	rra
+	jr nc,.c1
+	ld a,(hl)
+	or a
+	jr z,.c1
+	dec (hl)
+.c1:	bit 1,c
+	jr z,.c2
+	ld a,(hl)
+	cp 4
+	jr z,.c2
+	inc (hl)
+.c2:	push bc
+	call .dib
+	pop bc
+	xor a
+	bit 2,c
+	ret z
+	ld a,(M_CUR)
+	inc a
+	ret
+.solo:	call .dib
+	xor a
+	ret
+.dib:	ld hl,M_CUR			; la flecha solo cuando se mueve o se ha repintado el menu (M_DIB = FFh)
+	ld a,(M_DIB)
+	cp (hl)
+	ret z
+	cp 0FFh
+	jr z,.nb
+	push hl
+	ld c,0
+	call FLECHA_P
+	pop hl
+.nb:	ld a,(hl)
+	ld (M_DIB),a
+	ld c,0FFh
+	jp FLECHA_P
+; FLECHA_P: la flecha (C = FFh) o su hueco (C = 0) en la fila A (0-4) del menu, pagina 0, X 42-57
+FLECHA_P:
+	ld e,a
+	ld d,0
+	ld hl,M_Y
+	add hl,de
+	ld d,(hl)
+	ld hl,FLECHA_D
+	ld b,9
+.l:	push bc
+	ld e,21
+	xor a
+	call SETW
+	ld b,8
+.b:	ld a,(hl)
+	and c
+	out (98h),a
+	inc hl
+	djnz .b
+	ei
+	inc d
+	pop bc
+	djnz .l
+	ret
+FLECHA_D:	FLECHA_DATOS
+M_Y:		db 44, 61, 77, 110, 126	; lineas de TECLADO, JOYSTICK, DIFICULTAD, EMPEZAR y REEMPEZAR
+M_CUR:		db 3			; opcion del cursor (al arrancar, EMPEZAR)
+M_DIB:		db 0FFh
+M_CNT:		db 1			; donde esta pintada
+M_ANT:		db 7			; lo que estaba pulsado en la pasada anterior
+M_SRC:		db 0			; 1 = lo ultimo fue el boton del joystick; 0 = la barra
+; TECLA_SALTO2: Z si esta pulsada la barra o el boton 1 del joystick 1 (M_SRC dice cual). Conserva BC, DE y HL.
+TECLA_SALTO2:
+	push bc
+	ld a,8
+	call SNSMAT
+	pop bc
+	and 1
+	jr nz,.joy
+	ld (M_SRC),a
+	ret
+.joy:	push bc
+	push de
+	push hl
+	ld a,1
+	call GTTRIG
+	pop hl
+	pop de
+	pop bc
+	inc a				; Z si pulsado (FFh)
+	ret nz
+	inc a
+	ld (M_SRC),a
+	xor a
+	ret
+; MUS_BOT (MUSICA_HASTA_TECLA, 4150h): la musica de las pantallas se corta tambien con el boton (Z = fuera)
+MUS_BOT:
+	call TECLA_SALTO2
+	ret z
+	jp MUSICA
+; AUTO_CTRL (MENU_DESP, al elegir EMPEZAR o REEMPEZAR): el control es el aparato con el que se ha confirmado
+AUTO_CTRL:
+	ld a,(L_4B30)
+	cp 0C3h				; (JP: las rutinas de teclas apuntan al joystick)
+	ld a,(M_SRC)
+	jr z,.esjoy
+	or a
+	ret z
+	ld hl,JOY_DERECHA
+	ld ix,L_4B30
+	ld b,5
+.l:	ld (ix+0),0C3h
+	ld (ix+1),l
+	ld (ix+2),h
+	ld de,8
+	add ix,de
+	ld de,4
+	add hl,de
+	djnz .l
+	ld bc,D_4A32
+.col:	ld a,7
+	ld (D_4A24),a
+	ld (D_4A32),a
+	ld a,5
+	ld (bc),a
+	ret
+.esjoy:	or a
+	ret nz
+	call PON_TECLAS
+	db 40h,08h,20h,08h,10h,08h,80h,08h,01h,08h	; cursores girados y barra (como MODO_TECLADO, 4ABFh)
+	ld bc,D_4A24
+	jr .col
 	ASSERT $ <= 0C000h
+	org 4CD0h			; OPCIONES_MENU (v1.1): el menu con cursor en lugar de mirar las teclas una a una
+	call MENU_LEE
+	jp MENU_DESP
+	org 5532h+1			; ESPERA (rotulos y records): tambien con el boton del joystick
+	dw TECLA_SALTO2
+	org 554Ch+1
+	dw TECLA_SALTO2
+	org 4150h			; MUSICA_HASTA_TECLA
+	call MUS_BOT
 	org 7C03h
 	call FIN_ROTULO
 	org 7C1Eh

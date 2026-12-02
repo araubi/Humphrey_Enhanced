@@ -589,6 +589,13 @@ ALGUNA:					; NZ si hay alguna tecla pulsada
 	inc a
 	ret nz
 	djnz .f
+	ld a,1				; (v1.1, Ruben: tambien los botones del joystick 1)
+	call 00D8h			; GTTRIG
+	or a
+	ret nz
+	ld a,3
+	call 00D8h
+	or a
 	ret
 SUELTA:
 	call ALGUNA

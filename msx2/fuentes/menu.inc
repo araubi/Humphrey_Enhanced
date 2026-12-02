@@ -41,8 +41,7 @@
 	db 0E0h
 	org 4B91h+1
 	db 0Eh
-	org 4C68h			; R (redefinir): las teclas se piden por lo que se ve (derecha, izquierda, abajo, arriba de la
-	call GIRA_TECLAS		; pantalla) y se pasan a las direcciones del original
+	; (v1.1: el enganche de 4C68h, R-redefinir, ya no va: ese hueco es ahora el menu con cursor de juego.asm)
 	org 4DEAh			; resto de MARCO_MENU (ya no se usa), hasta 4F79h
 GIRA_TECLAS:				; 4C6Bh: (mascara, fila) de derecha, izquierda, abajo, arriba -> abajo, arriba, izquierda, derecha
 	ld hl,TECLAS_REDEFINIDAS
@@ -334,6 +333,8 @@ BORRA5:
 	jr MENU5.enc
 ; MENU5 (PANTALLA_MENU)
 MENU5:
+	ld a,0FFh			; (v1.1) la flecha se vuelve a pintar
+	ld (M_DIB),a
 	ld a,1
 	ld (MENUCTX),a
 	call MODO_TXT

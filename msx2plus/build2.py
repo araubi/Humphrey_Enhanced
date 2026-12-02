@@ -240,6 +240,7 @@ extra += 'RAGS_B equ %d\n' % RAGS_B
 extra += 'NJ equ %d\nSPR_TJ_DATOS macro\n db ' % NJ + ','.join(str(v) for v in SPR_TJ) + '\n endm\n'
 extra += 'TXTMAP_DATOS macro\n db ' + ','.join(str(v) for v in TXTMAP) + '\n endm\n'
 extra += 'DEG8M_DATOS macro\n db ' + ','.join(str(v) for v in DEG8M) + '\n endm\n'
+extra += 'FL_BLANCO equ %d' % (len(_cols) - 1) + chr(10)   # (v1.1) la flecha del menu, en el blanco de su paleta
 open(os.path.join(F, 'datos_motor.inc'), 'w').write(
     'IMGA_B equ %d\nIMGB_B equ %d\nIMGC_B equ %d\nIDXB equ %d\nCELB equ %d\nHOFF equ %d\nHVAL equ %d\n' %
     (IMGA_B, IMGB_B, IMGC_B, IDXB, CELB, HOFF, orig[HOFF]) + extra)

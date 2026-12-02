@@ -10,32 +10,40 @@ Three enhanced versions of **Humphrey** (Zigurat Software / Made in Spain, 1988;
 
 | Version | File | Size | Mapper | Machine | SHA-1 |
 |---|---|---|---|---|---|
-| MSX1 | `Humphrey Enhanced MSX1 v1.0.rom` | 64 KB | ASCII16 | MSX1 or higher | `5b895a40a9eb19fd796fb88946531fda375155f0` |
-| MSX2 | `Humphrey Enhanced MSX2 v1.0.rom` | 512 KB | ASCII16 | MSX2 or higher | `0db307577a49b36c94e57394ad3e17845392b104` |
-| MSX2+ | `Humphrey Enhanced MSX2+ v1.0.rom` | 512 KB | ASCII16 | MSX2+ or turbo R | `f3479fbcfb99770bedaaf9335e2fb76b66350505` |
+| MSX1 | `Humphrey Enhanced MSX1 v1.1.rom` | 64 KB | ASCII16 | MSX1 or higher | `3257d722d096396f6a04be8884a990a761f9b52f` |
+| MSX2 | `Humphrey Enhanced MSX2 v1.1.rom` | 512 KB | ASCII16 | MSX2 or higher | `563c133875daf0a295a4b2810743f9784608f2d7` |
+| MSX2+ | `Humphrey Enhanced MSX2+ v1.1.rom` | 512 KB | ASCII16 | MSX2+ or turbo R | `9cde45ef18868c5e5a09357ec94ef3144f1e9020` |
 
-The ROM files are in the [v1.0 release](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.0). openMSX detects the mapper automatically.
+The ROM files are in the [v1.1 release](https://github.com/araubi/Humphrey_Enhanced/releases/tag/v1.1). openMSX detects the mapper automatically.
 
 - **MSX1.** The white parts of the characters are sprites. The black outline stays in the background. The game runs 1.4 to 1.6 times faster than the original, and turns are easier. A limiter keeps the same pace at 50 Hz and at 60 Hz (study in `docs/INFORME_velocidad_MSX1.md`, in Spanish). Tested in openMSX with Philips VG-8020, Sony HB-F900 and Panasonic FS-A1WSX.
 - **MSX2.** The board turns 90 degrees, in SCREEN 5, with hardware vertical scroll. The tiles, the enemies and the screens have new colour graphics. The game has 10 new ragtime tunes for the PSG. Tested in openMSX with Sony HB-F900, Philips NMS 8250, Panasonic FS-A1, FS-A1F and FS-A1WSX.
 - **MSX2+.** The board keeps the original orientation, in SCREEN 5, with pixel-by-pixel horizontal scroll from the V9958 (R#26 and R#27). It uses the colour graphics and the music of the MSX2 version. Tested in openMSX with Panasonic FS-A1WSX and Sony HB-F1XDJ.
 
+## Changes in v1.1
+
+- Menu with an arrow, controlled with the cursor keys or with the joystick.
+- The joystick button skips the loading and credits screens, the stage titles and the high-score table.
+- The game uses the device that starts it: keyboard or joystick.
+
 ## Screenshots
 
 | | |
 |---|---|
-| ![MSX1, credits](capturas/msx1_titulo.png) | ![MSX1, stage 1](capturas/msx1_juego.png) |
-| MSX1: credits | MSX1: stage 1 |
+| ![MSX1, menu](capturas/msx1_menu.png) | ![MSX1, stage 1](capturas/msx1_juego.png) |
+| MSX1: menu | MSX1: stage 1 |
 | ![MSX2, menu](capturas/msx2_menu.png) | ![MSX2, stage 1](capturas/msx2_juego.png) |
 | MSX2: menu | MSX2: stage 1, turned |
-| ![MSX2+, loading screen](capturas/msx2plus_titulo.png) | ![MSX2+, stage 1](capturas/msx2plus_juego.png) |
-| MSX2+: loading screen | MSX2+: stage 1 |
+| ![MSX2+, menu](capturas/msx2plus_menu.png) | ![MSX2+, stage 1](capturas/msx2plus_juego.png) |
+| MSX2+: menu | MSX2+: stage 1 |
 
 ## Usage
 
-    openmsx -machine Sony_HB-F900 -cart "Humphrey Enhanced MSX2 v1.0.rom"
+    openmsx -machine Sony_HB-F900 -cart "Humphrey Enhanced MSX2 v1.1.rom"
 
-The menu is in Spanish: **T** keyboard (teclado), **J** joystick, **D** difficulty (NORMAL or TEN PIEDAD, "have mercy") and **E** start (empezar).
+The menu is in Spanish and has five options: TECLADO (keyboard), JOYSTICK, DIFICULTAD (difficulty: NORMAL or TEN PIEDAD, "have mercy"), EMPEZAR (start) and REEMPEZAR (restart). Move the arrow with the cursor keys or with joystick 1. Select with Space or with button 1. The game uses the device that selects EMPEZAR or REEMPEZAR. The keys T, J, D, E and A also select the options.
+
+The joystick button also skips the loading and credits screens, the stage titles and the high-score table.
 
 | Key | Action |
 |---|---|
